@@ -1,0 +1,19 @@
+{
+  "id": "ant_nest",
+  "name": "Ant Nest (Demo)",
+  "level_range": [1, 20],
+  "duration": 300,
+  "boss": {"id": "queen_ant", "name": "Queen Ant", "time": 210, "hp": 9000, "damage": 14, "speed": 2.4, "size": 2.2, "summon_every": 6.0, "summon": 6},
+  "enemies": {
+    "ant":         {"hp": 22,  "damage": 4, "speed": 2.2, "exp": 4,  "size": 1.0},
+    "ant_soldier": {"hp": 60,  "damage": 7, "speed": 2.0, "exp": 9,  "size": 1.15},
+    "ant_larva":   {"hp": 10,  "damage": 2, "speed": 1.6, "exp": 2,  "size": 1.4}
+  },
+  "waves": [
+    {"from": 0,   "rate": 1.4, "mix": {"ant": 0.6, "ant_larva": 0.4}},
+    {"from": 45,  "rate": 2.4, "mix": {"ant": 0.6, "ant_larva": 0.3, "ant_soldier": 0.1}},
+    {"from": 100, "rate": 3.6, "mix": {"ant": 0.45, "ant_larva": 0.25, "ant_soldier": 0.3}},
+    {"from": 160, "rate": 5.0, "mix": {"ant": 0.4, "ant_larva": 0.2, "ant_soldier": 0.4}}
+  ],
+  "reward": {"adena": 5000, "exp": 400}
+}

@@ -1,0 +1,45 @@
+extends Node
+## Controla el flujo: Giran (hub) <-> misión.
+
+var _current: Node = null
+
+func _ready() -> void:
+	Save.load_game()
+	show_hub()
+	if OS.has_environment("L2_SHOT"):
+		_test_shots()
+
+## Solo para pruebas automáticas (L2_SHOT=<carpeta>): captura el hub y la misión.
+func _test_shots() -> void:
+	var dir := OS.get_environment("L2_SHOT")
+	await get_tree().create_timer(1.0).timeout
+	get_viewport().get_texture().get_image().save_png(dir + "/hub.png")
+	start_mission("res://data/missions/ant_nest.json")
+	var secs := float(OS.get_environment("L2_SECS")) if OS.has_environment("L2_SECS") else 8.0
+	if OS.has_environment("L2_TS"):
+		Engine.time_scale = float(OS.get_environment("L2_TS"))
+	var n := 0
+	while secs > 0.0:
+		await get_tree().create_timer(minf(secs, 4.0), true, false, true).timeout
+		secs -= 4.0
+		n += 1
+		get_viewport().get_texture().get_image().save_png(dir + "/game_%d.png" % n)
+	get_tree().quit()
+
+func show_hub() -> void:
+	_swap(Hub.new())
+
+func start_mission(mission_path: String) -> void:
+	var g := Game.new()
+	g.mission_path = mission_path
+	_swap(g)
+
+func _swap(n: Node) -> void:
+	if _current:
+		_current.queue_free()
+	_current = n
+	add_child(n)
+	if n.has_signal("exit_to_hub"):
+		n.connect("exit_to_hub", show_hub)
+	if n.has_signal("start_mission"):
+		n.connect("start_mission", start_mission)

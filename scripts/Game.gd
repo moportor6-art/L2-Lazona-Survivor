@@ -1,0 +1,649 @@
+class_name Game
+extends Node3D
+## Misión survivor: el Fighter contra hordas de monstruos reales de la zona y un raid boss al final.
+
+signal exit_to_hub
+
+var mission_path := ""
+var mission: Dictionary = {}
+
+# --- nodos ---
+var layer: SpriteLayer
+var cam: Camera3D
+var hud: CanvasLayer
+var lbl_time: Label
+var lbl_info: Label
+var lbl_msg: Label
+var bar_hp: ProgressBar
+var bar_xp: ProgressBar
+var bar_boss: ProgressBar
+var overlay: Control
+var joy_base := Vector2.ZERO
+var joy_vec := Vector2.ZERO
+var joy_id := -1
+var touches := {}
+var pinch_last := 0.0
+var proj_mm: MultiMesh
+
+# --- sprites ---
+var sets: Dictionary = {}
+
+# --- estado ---
+var t_run := 0.0
+var player_pos := Vector3.ZERO
+var player_dir := 0
+var player_t := 0.0
+var attack_anim := 0.0
+var hp := 150.0
+var max_hp := 150.0
+var level := 1
+var xp := 0
+var xp_total := 0
+var kills := 0
+var speed := 5.0
+var dmg_mult := 1.0
+var area_mult := 1.0
+var cd_mult := 1.0
+var regen := 0.0
+var w_strike := 1
+var w_blade := 1
+var w_aura := 0
+var cd_strike := 0.0
+var cd_blade := 0.0
+var cd_aura := 0.0
+var hurt_cd := 0.0
+var enemies: Array = []
+var projectiles: Array = []
+var effects: Array = []
+var boss: Dictionary = {}
+var boss_spawned := false
+var spawn_acc := 0.0
+var paused_ui := false
+var finished := false
+var cast_t := -1.0
+var autosave_t := 0.0
+var cam_zoom := 10.0
+var cam_pitch := 50.0
+
+func _ready() -> void:
+	mission = JSON.parse_string(FileAccess.get_file_as_string(mission_path))
+	_build_world()
+	_build_hud()
+	for id in ["chars/l2fighter", "monsters/queen_ant", "monsters/ant", "monsters/ant_soldier", "monsters/ant_larva"]:
+		var s := SpriteSet.load_set("res://assets/sprites/" + id)
+		sets[s.id] = s
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.05, 0.07, 0.06)
+	env.environment = e
+	add_child(env)
+	var ground := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(4000, 4000)
+	ground.mesh = pm
+	var gm := ShaderMaterial.new()
+	gm.shader = load("res://shaders/ground.gdshader")
+	ground.material_override = gm
+	add_child(ground)
+	layer = SpriteLayer.new()
+	add_child(layer)
+	cam = Camera3D.new()
+	cam.fov = 38.0
+	cam.far = 400.0
+	add_child(cam)
+	cam.make_current()
+	# proyectiles
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.85, 0.3)
+	sm.material = mat
+	proj_mm = MultiMesh.new()
+	proj_mm.transform_format = MultiMesh.TRANSFORM_3D
+	proj_mm.mesh = sm
+	proj_mm.instance_count = 200
+	proj_mm.visible_instance_count = 0
+	var pmi := MultiMeshInstance3D.new()
+	pmi.multimesh = proj_mm
+	pmi.custom_aabb = AABB(Vector3(-1000, -50, -1000), Vector3(2000, 100, 2000))
+	add_child(pmi)
+
+func _build_hud() -> void:
+	hud = CanvasLayer.new()
+	add_child(hud)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(root)
+	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), Color(0.8, 0.15, 0.15))
+	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), Color(0.3, 0.55, 0.95))
+	lbl_time = _label(root, Vector2(560, 10), 34)
+	lbl_info = _label(root, Vector2(20, 68), 20)
+	lbl_msg = _label(root, Vector2(380, 300), 30)
+	lbl_msg.size = Vector2(520, 60)
+	lbl_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar_boss = _bar(root, Vector2(340, 664), Vector2(600, 24), Color(0.6, 0.1, 0.5))
+	bar_boss.visible = false
+	var salir := _button(root, "Salir", Vector2(1160, 12), Vector2(100, 56))
+	salir.pressed.connect(_on_salir)
+	var zin := _button(root, "+", Vector2(1160, 80), Vector2(48, 48))
+	zin.pressed.connect(func(): cam_zoom = clampf(cam_zoom - 2.0, 6.0, 26.0))
+	var zout := _button(root, "-", Vector2(1212, 80), Vector2(48, 48))
+	zout.pressed.connect(func(): cam_zoom = clampf(cam_zoom + 2.0, 6.0, 26.0))
+	var tilt := _button(root, "Incl.", Vector2(1160, 134), Vector2(100, 44))
+	tilt.pressed.connect(func(): cam_pitch = 35.0 if cam_pitch > 45.0 else (60.0 if cam_pitch < 40.0 else 52.0))
+	overlay = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.visible = false
+	hud.add_child(overlay)
+
+func _bar(parent: Control, pos: Vector2, sz: Vector2, col: Color) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.position = pos
+	b.size = sz
+	b.show_percentage = false
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = col
+	b.add_theme_stylebox_override("fill", fill)
+	parent.add_child(b)
+	return b
+
+func _label(parent: Control, pos: Vector2, size_px: int) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+func _button(parent: Control, text: String, pos: Vector2, sz: Vector2) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.size = sz
+	b.add_theme_font_size_override("font_size", 22)
+	parent.add_child(b)
+	return b
+
+# ---------------------------------------------------------------- entrada
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventScreenTouch:
+		var vp := get_viewport().get_visible_rect().size
+		if ev.pressed:
+			touches[ev.index] = ev.position
+			if ev.position.x < vp.x * 0.5 and joy_id == -1 and ev.position.y > 100:
+				joy_id = ev.index
+				joy_base = ev.position
+				joy_vec = Vector2.ZERO
+		else:
+			touches.erase(ev.index)
+			if ev.index == joy_id:
+				joy_id = -1
+				joy_vec = Vector2.ZERO
+			pinch_last = 0.0
+	elif ev is InputEventScreenDrag:
+		touches[ev.index] = ev.position
+		if ev.index == joy_id:
+			joy_vec = ((ev.position - joy_base) / 90.0).limit_length(1.0)
+		if touches.size() == 2:
+			var ks := touches.keys()
+			var d: float = (touches[ks[0]] - touches[ks[1]]).length()
+			if pinch_last > 0.0:
+				cam_zoom = clampf(cam_zoom - (d - pinch_last) * 0.02, 6.0, 26.0)
+			pinch_last = d
+	elif ev is InputEventMouseButton and ev.pressed:
+		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam_zoom = clampf(cam_zoom - 1.0, 6.0, 26.0)
+		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam_zoom = clampf(cam_zoom + 1.0, 6.0, 26.0)
+
+func _move_input() -> Vector2:
+	var v := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if Input.is_key_pressed(KEY_A): v.x -= 1
+	if Input.is_key_pressed(KEY_D): v.x += 1
+	if Input.is_key_pressed(KEY_W): v.y -= 1
+	if Input.is_key_pressed(KEY_S): v.y += 1
+	v = (v + joy_vec).limit_length(1.0)
+	return v
+
+# ---------------------------------------------------------------- bucle
+func _process(dt: float) -> void:
+	if sets.is_empty():
+		return
+	if not (paused_ui or finished):
+		_update(dt)
+	_draw_all(dt)
+	_update_hud()
+
+func _update(dt: float) -> void:
+	t_run += dt
+	player_t += dt
+	attack_anim = maxf(0.0, attack_anim - dt)
+	hurt_cd = maxf(0.0, hurt_cd - dt)
+	if cast_t >= 0.0:
+		cast_t -= dt
+		if cast_t < 0.0:
+			_leave(false)
+			return
+	var mv := _move_input()
+	if OS.has_environment("L2_AUTO"):
+		mv = Vector2(cos(t_run * 0.5), sin(t_run * 0.5))
+	if mv.length() > 0.05:
+		player_pos += Vector3(mv.x, 0, mv.y) * speed * dt
+		player_dir = SpriteSet.dir_index(mv.x, mv.y)
+	hp = minf(max_hp, hp + regen * dt)
+	_spawn(dt)
+	_weapons(dt)
+	_enemies(dt)
+	_projectiles(dt)
+	autosave_t += dt
+	if autosave_t >= 60.0:
+		autosave_t = 0.0
+		Save.save_game()
+	if t_run >= mission["duration"] and not boss_spawned:
+		_spawn_boss()
+	if hp <= 0.0:
+		_finish(false)
+
+func _spawn(dt: float) -> void:
+	var wave: Dictionary = mission["waves"][0]
+	for w in mission["waves"]:
+		if t_run >= w["from"]:
+			wave = w
+	if t_run >= mission["boss"]["time"] and not boss_spawned:
+		_spawn_boss()
+	spawn_acc += dt * wave["rate"] * (1.0 + level * 0.06)
+	while spawn_acc >= 1.0:
+		spawn_acc -= 1.0
+		if enemies.size() < 320:
+			_add_enemy(_pick(wave["mix"]), 15.0 + randf() * 5.0)
+
+func _pick(mix: Dictionary) -> String:
+	var r := randf()
+	var acc := 0.0
+	for k in mix:
+		acc += mix[k]
+		if r <= acc:
+			return k
+	return mix.keys()[0]
+
+func _add_enemy(type: String, dist: float, around: Vector3 = Vector3.INF) -> void:
+	var def: Dictionary = mission["enemies"][type]
+	var c := player_pos if around == Vector3.INF else around
+	var a := randf() * TAU
+	var scale_hp := 1.0 + t_run / 130.0
+	enemies.append({"type": type, "pos": c + Vector3(cos(a), 0, sin(a)) * dist, "hp": def["hp"] * scale_hp,
+		"dir": 0, "t": randf() * 2.0, "dead": -1.0, "atk": 0.0, "size": def["size"], "def": def})
+
+func _spawn_boss() -> void:
+	boss_spawned = true
+	var b: Dictionary = mission["boss"]
+	boss = {"type": "queen_ant", "pos": player_pos + Vector3(0, 0, -12), "hp": b["hp"], "max": b["hp"], "dir": 0,
+		"t": 0.0, "dead": -1.0, "atk": 0.0, "size": b["size"], "summon": b["summon_every"], "def": b}
+	lbl_msg.text = "¡%s ha despertado!" % b["name"]
+	get_tree().create_timer(3.0).timeout.connect(func(): lbl_msg.text = "")
+
+# --- armas ---
+func _weapons(dt: float) -> void:
+	cd_strike -= dt
+	cd_blade -= dt
+	cd_aura -= dt
+	if w_strike > 0 and cd_strike <= 0.0:
+		cd_strike = 0.8 * cd_mult
+		var r := (2.2 + 0.25 * w_strike) * area_mult
+		var d := (18.0 + 6.0 * w_strike) * dmg_mult
+		var hit := false
+		for e in enemies:
+			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r:
+				_hurt(e, d)
+				hit = true
+		if not boss.is_empty() and boss["dead"] < 0.0 and boss["pos"].distance_to(player_pos) <= r + 1.2:
+			_hurt(boss, d)
+			hit = true
+		attack_anim = 0.5
+		_ring(player_pos, r, Color(1.0, 0.7, 0.2, 0.55))
+	if w_blade > 0 and cd_blade <= 0.0:
+		cd_blade = 0.8 * cd_mult
+		var tgt := _nearest()
+		if tgt != Vector3.INF:
+			for i in range(w_blade):
+				var dir := (tgt - player_pos).normalized().rotated(Vector3.UP, (i - (w_blade - 1) * 0.5) * 0.18)
+				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 11.0, "life": 1.6, "dmg": 14.0 * dmg_mult})
+	if w_aura > 0 and cd_aura <= 0.0:
+		cd_aura = 0.5
+		var r2 := (1.8 + 0.3 * w_aura) * area_mult
+		for e in enemies:
+			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r2:
+				_hurt(e, 6.0 * w_aura * dmg_mult)
+		_ring(player_pos, r2, Color(0.4, 0.6, 1.0, 0.3))
+
+func _nearest() -> Vector3:
+	var best := Vector3.INF
+	var bd := 1e9
+	for e in enemies:
+		if e["dead"] < 0.0:
+			var d: float = e["pos"].distance_squared_to(player_pos)
+			if d < bd:
+				bd = d
+				best = e["pos"]
+	if not boss.is_empty() and boss["dead"] < 0.0:
+		var d2: float = boss["pos"].distance_squared_to(player_pos)
+		if d2 < bd:
+			best = boss["pos"]
+	return best
+
+func _hurt(e: Dictionary, d: float) -> void:
+	if e["dead"] >= 0.0:
+		return
+	e["hp"] -= d
+	if e["hp"] <= 0.0:
+		e["dead"] = 0.0
+		e["t"] = 0.0
+		if e == boss:
+			_finish(true)
+		else:
+			kills += 1
+			_gain(int(e["def"]["exp"]))
+
+func _gain(n: int) -> void:
+	xp += n
+	xp_total += n
+	var need := Save.xp_for_level(level)
+	if xp >= need:
+		xp -= need
+		level += 1
+		hp = minf(max_hp, hp + max_hp * 0.2)
+		_level_up_menu()
+
+func _ring(pos: Vector3, r: float, col: Color) -> void:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = 0.02
+	c.radial_segments = 40
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	c.material = mat
+	m.mesh = c
+	m.position = pos + Vector3(0, 0.05, 0)
+	add_child(m)
+	effects.append({"node": m, "t": 0.0, "mat": mat, "col": col})
+
+func _projectiles(dt: float) -> void:
+	var keep: Array = []
+	for p in projectiles:
+		p["pos"] += p["vel"] * dt
+		p["life"] -= dt
+		var hit := false
+		for e in enemies:
+			if e["dead"] < 0.0 and e["pos"].distance_squared_to(p["pos"] * Vector3(1, 0, 1)) < 0.7:
+				_hurt(e, p["dmg"])
+				hit = true
+				break
+		if not hit and not boss.is_empty() and boss["dead"] < 0.0 and boss["pos"].distance_squared_to(p["pos"] * Vector3(1, 0, 1)) < 2.5:
+			_hurt(boss, p["dmg"])
+			hit = true
+		if not hit and p["life"] > 0.0:
+			keep.append(p)
+	projectiles = keep
+
+# --- enemigos ---
+func _enemies(dt: float) -> void:
+	var grid := {}
+	for i in range(enemies.size()):
+		var e: Dictionary = enemies[i]
+		if e["dead"] >= 0.0:
+			continue
+		var key := Vector2i(int(floorf(e["pos"].x)), int(floorf(e["pos"].z)))
+		if not grid.has(key):
+			grid[key] = []
+		grid[key].append(i)
+	var alive: Array = []
+	for i in range(enemies.size()):
+		var e: Dictionary = enemies[i]
+		e["t"] += dt
+		if e["dead"] >= 0.0:
+			e["dead"] += dt
+			if e["dead"] < 0.9:
+				alive.append(e)
+			continue
+		var to: Vector3 = player_pos - e["pos"]
+		var dist := to.length()
+		var dirv := to / maxf(dist, 0.001)
+		var def: Dictionary = e["def"]
+		if dist > 0.7:
+			e["pos"] += dirv * def["speed"] * dt
+			e["dir"] = SpriteSet.dir_index(dirv.x, dirv.z)
+		# separación suave
+		var key2 := Vector2i(int(floorf(e["pos"].x)), int(floorf(e["pos"].z)))
+		for ox in range(-1, 2):
+			for oz in range(-1, 2):
+				var l = grid.get(key2 + Vector2i(ox, oz))
+				if l == null:
+					continue
+				for j in l:
+					if j != i:
+						var d2: Vector3 = e["pos"] - enemies[j]["pos"]
+						var dl := d2.length()
+						if dl < 0.5 and dl > 0.001:
+							e["pos"] += d2 / dl * (0.5 - dl) * 0.5
+		if dist < 0.8 + e["size"] * 0.2:
+			e["atk"] -= dt
+			if e["atk"] <= 0.0:
+				e["atk"] = 0.9
+				_damage_player(def["damage"] * 0.7)
+		alive.append(e)
+	enemies = alive
+	if not boss.is_empty() and boss["dead"] < 0.0:
+		var to2: Vector3 = player_pos - boss["pos"]
+		var d3 := to2.length()
+		var dv := to2 / maxf(d3, 0.001)
+		boss["t"] += dt
+		if d3 > 1.6:
+			boss["pos"] += dv * boss["def"]["speed"] * dt
+			boss["dir"] = SpriteSet.dir_index(dv.x, dv.z)
+		else:
+			boss["atk"] -= dt
+			if boss["atk"] <= 0.0:
+				boss["atk"] = 1.2
+				_damage_player(boss["def"]["damage"])
+		boss["summon"] -= dt
+		if boss["summon"] <= 0.0:
+			boss["summon"] = boss["def"]["summon_every"]
+			for i in range(int(boss["def"]["summon"])):
+				_add_enemy("ant_soldier" if i % 3 == 0 else "ant", 2.5, boss["pos"])
+	elif not boss.is_empty():
+		boss["t"] += dt
+
+func _damage_player(d: float) -> void:
+	if hurt_cd > 0.0:
+		return
+	hurt_cd = 0.25
+	hp -= d
+	if cast_t >= 0.0:
+		cast_t = -1.0
+		lbl_msg.text = "¡Scroll interrumpido!"
+		get_tree().create_timer(1.5).timeout.connect(func(): lbl_msg.text = "")
+
+# --- subir de nivel ---
+func _level_up_menu() -> void:
+	paused_ui = true
+	var pool := [
+		{"t": "Golpe poderoso +1 (daño y radio)", "f": func(): w_strike += 1},
+		{"t": "Daga arrojadiza +1 (más proyectiles)", "f": func(): w_blade += 1},
+		{"t": "Aura de fuego +1", "f": func(): w_aura += 1},
+		{"t": "Daño +20%", "f": func(): dmg_mult += 0.2},
+		{"t": "Área +15%", "f": func(): area_mult += 0.15},
+		{"t": "Velocidad de ataque +12%", "f": func(): cd_mult *= 0.88},
+		{"t": "Velocidad de movimiento +10%", "f": func(): speed *= 1.1},
+		{"t": "HP máximo +25", "f": func(): max_hp += 25.0; hp += 25.0},
+		{"t": "Regeneración +1 HP/s", "f": func(): regen += 1.0}
+	]
+	pool.shuffle()
+	for c in overlay.get_children():
+		c.queue_free()
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(bg)
+	var t := Label.new()
+	t.text = "¡Nivel %d!  Elige una mejora" % level
+	t.add_theme_font_size_override("font_size", 38)
+	t.position = Vector2(380, 130)
+	overlay.add_child(t)
+	for i in range(3):
+		var b := Button.new()
+		b.text = pool[i]["t"]
+		b.position = Vector2(340, 220 + i * 110)
+		b.size = Vector2(600, 90)
+		b.add_theme_font_size_override("font_size", 26)
+		var fn: Callable = pool[i]["f"]
+		b.pressed.connect(func():
+			fn.call()
+			overlay.visible = false
+			paused_ui = false)
+		overlay.add_child(b)
+	overlay.visible = true
+	if OS.has_environment("L2_AUTO"):   # solo pruebas automáticas
+		var fn0: Callable = pool[0]["f"]
+		fn0.call()
+		overlay.visible = false
+		paused_ui = false
+
+# --- fin ---
+func _finish(victory: bool) -> void:
+	if finished:
+		return
+	finished = true
+	var gained := xp_total
+	Save.data["xp"] += gained
+	while Save.data["xp"] >= 100 * Save.data["level"]:
+		Save.data["xp"] -= 100 * Save.data["level"]
+		Save.data["level"] += 1
+	var text := ""
+	if victory:
+		var rw: Dictionary = mission["reward"]
+		Save.data["adena"] += int(rw["adena"])
+		Save.data["xp"] += int(rw["exp"])
+		if not (Save.data["missions_done"] as Array).has(mission["id"]):
+			(Save.data["missions_done"] as Array).append(mission["id"])
+		text = "¡MISIÓN COMPLETADA!\n%s derrotada en %d:%02d\nBajas: %d   EXP: %d   Adena: +%d" % [mission["boss"]["name"], int(t_run) / 60, int(t_run) % 60, kills, gained + int(rw["exp"]), int(rw["adena"])]
+	else:
+		text = "Has caído.\nSe conserva la EXP (%d), pero no hay recompensa del raid." % gained
+	Save.data["adena"] += kills * 2
+	Save.save_game()
+	_end_overlay(text)
+
+func _end_overlay(text: String) -> void:
+	for c in overlay.get_children():
+		c.queue_free()
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.7)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(bg)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 36)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(240, 160)
+	l.size = Vector2(800, 220)
+	overlay.add_child(l)
+	var b := Button.new()
+	b.text = "Volver a Giran"
+	b.position = Vector2(440, 440)
+	b.size = Vector2(400, 90)
+	b.add_theme_font_size_override("font_size", 30)
+	b.pressed.connect(func(): exit_to_hub.emit())
+	overlay.add_child(b)
+	overlay.visible = true
+
+func _on_salir() -> void:
+	if finished or paused_ui or cast_t >= 0.0:
+		return
+	cast_t = 3.0
+
+func _leave(_v: bool) -> void:
+	# Scroll of Escape: se conserva EXP y adena, sin recompensas del raid
+	var gained := xp_total
+	Save.data["xp"] += gained
+	while Save.data["xp"] >= 100 * Save.data["level"]:
+		Save.data["xp"] -= 100 * Save.data["level"]
+		Save.data["level"] += 1
+	Save.data["adena"] += kills * 2
+	Save.save_game()
+	finished = true
+	exit_to_hub.emit()
+
+# ---------------------------------------------------------------- dibujo
+func _draw_all(dt: float) -> void:
+	var pitch := deg_to_rad(cam_pitch)
+	var off := Vector3(0, sin(pitch), cos(pitch)) * cam_zoom
+	cam.position = cam.position.lerp(player_pos + off, clampf(dt * 8.0, 0.0, 1.0)) if cam.position.length() > 0.0 else player_pos + off
+	cam.rotation = Vector3(-pitch, 0, 0)
+	layer.begin_frame()
+	var ps: SpriteSet = sets["l2fighter"]
+	var pmode := "a1" if attack_anim > 0.0 else ("rn" if _move_input().length() > 0.05 else "nu")
+	if finished and hp <= 0.0:
+		layer.draw(ps, "dt", player_pos, player_dir, player_t, true)
+	else:
+		layer.draw(ps, pmode, player_pos, player_dir, player_t)
+	for e in enemies:
+		var s: SpriteSet = sets[e["type"]]
+		if e["dead"] >= 0.0:
+			layer.draw(s, "dt", e["pos"], e["dir"], e["dead"], true, e["size"])
+		else:
+			layer.draw(s, "rn", e["pos"], e["dir"], e["t"], false, e["size"])
+	if not boss.is_empty():
+		var bs: SpriteSet = sets["queen_ant"]
+		if boss["dead"] >= 0.0:
+			layer.draw(bs, "dt", boss["pos"], boss["dir"], boss["t"], true, boss["size"])
+		else:
+			var near: bool = boss["pos"].distance_to(player_pos) <= 1.8
+			layer.draw(bs, "a1" if near else "rn", boss["pos"], boss["dir"], boss["t"], false, boss["size"])
+	layer.end_frame()
+	# proyectiles
+	var n := mini(projectiles.size(), 200)
+	for i in range(n):
+		proj_mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, projectiles[i]["pos"]))
+	proj_mm.visible_instance_count = n
+	# efectos
+	var keep: Array = []
+	for fx in effects:
+		fx["t"] += dt
+		var a: float = 1.0 - fx["t"] / 0.35
+		if a <= 0.0:
+			(fx["node"] as Node).queue_free()
+		else:
+			var c: Color = fx["col"]
+			(fx["mat"] as StandardMaterial3D).albedo_color = Color(c.r, c.g, c.b, c.a * a)
+			keep.append(fx)
+	effects = keep
+
+func _update_hud() -> void:
+	var rem := maxf(0.0, mission["duration"] - t_run)
+	lbl_time.text = "%d:%02d" % [int(t_run) / 60, int(t_run) % 60]
+	bar_hp.max_value = max_hp
+	bar_hp.value = hp
+	bar_xp.max_value = Save.xp_for_level(level)
+	bar_xp.value = xp
+	lbl_info.text = "Nv %d   Bajas %d   Enemigos %d   FPS %d" % [level, kills, enemies.size(), Engine.get_frames_per_second()]
+	if not boss.is_empty():
+		bar_boss.visible = true
+		bar_boss.max_value = boss["max"]
+		bar_boss.value = maxf(0.0, boss["hp"])
+	if cast_t >= 0.0:
+		lbl_msg.text = "Scroll of Escape... %.1f" % cast_t
+	elif not boss_spawned and t_run > mission["boss"]["time"] - 10.0 and lbl_msg.text == "":
+		lbl_msg.text = "Se acerca un raid boss..."
+		get_tree().create_timer(3.0).timeout.connect(func(): lbl_msg.text = "")
