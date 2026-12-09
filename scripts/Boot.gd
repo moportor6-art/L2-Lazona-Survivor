@@ -2,7 +2,7 @@ extends Node
 ## Arranque. Vive solo en la APK (nunca va en los paquetes de actualización).
 ## Carga los paquetes .pck descargados por el actualizador y pasa a la escena principal.
 
-const NATIVE := 1   # versión de la parte nativa (APK). Se sube cuando cambia el motor o los permisos.
+const NATIVE := 2   # versión de la parte nativa (APK). Se sube cuando cambia el motor o los permisos.
 
 func _ready() -> void:
 	Engine.set_meta("native", NATIVE)

@@ -19,6 +19,7 @@ const DIR := "user://updates"
 
 var remote: Dictionary = {}
 var busy := false
+var last_error := ""
 var base := BASE_DEFAULT   # pruebas: variable de entorno L2_UPDATE_BASE
 
 func _init() -> void:
@@ -41,10 +42,16 @@ func _fetch(url: String) -> PackedByteArray:
 	var req := HTTPRequest.new()
 	req.timeout = 20.0
 	add_child(req)
-	req.request(url, ["Cache-Control: no-cache"])
+	last_error = ""
+	var err := req.request(url, ["Cache-Control: no-cache"])
+	if err != OK:
+		last_error = "no se pudo iniciar la conexión (error %d)" % err
+		req.queue_free()
+		return PackedByteArray()
 	var res: Array = await req.request_completed
 	req.queue_free()
 	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
+		last_error = "sin conexión o respuesta inválida (resultado %d, código %d)" % [res[0], res[1]]
 		return PackedByteArray()
 	return res[3]
 

@@ -87,7 +87,10 @@ func _check_updates(silent: bool) -> void:
 		_on_upd_pressed()
 		return
 	if _upd_info.is_empty():
-		_upd_label.text = "" if silent else "Estás al día."
+		if _updater.last_error != "":
+			_upd_label.text = "No se pudo buscar actualizaciones: %s." % _updater.last_error
+		else:
+			_upd_label.text = "" if silent else "Estás al día."
 		_upd_btn.text = "Buscar actualizaciones"
 		return
 	var notes := ""
