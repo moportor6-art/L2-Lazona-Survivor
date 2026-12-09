@@ -20,7 +20,11 @@ def main(path, out):
         if not isinstance(ref, int) or ref == 0: continue
         if ref < 0:
             imp = pk.imports[-ref-1]; mesh = imp['name']
-            p = imp['pkg']; pkgname = pk.imports[-p-1]['name'] if p < 0 else None
+            p = imp['pkg']; pkgname = None; grp = []
+            while p < 0:                       # sube por grupos hasta el paquete
+                o = pk.imports[-p-1]; pkgname = o['name']
+                if o['pkg'] < 0: grp.append(o['name'])
+                p = o['pkg']
         else:
             mesh = pk.exports[ref-1]['name']; pkgname = None
         d = {'name': e['name'], 'mesh': mesh, 'pkg': pkgname}
