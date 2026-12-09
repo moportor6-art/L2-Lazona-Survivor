@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search); const dir=q.get('dir'); const SIZE=+(q.get('size')||512);
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(SIZE,SIZE); renderer.setPixelRatio(1); renderer.setClearColor(0x000000,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); const sc=await (await fetch(dir+'/scene.json')).json();
+const dec=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Float32Array(u.buffer)};
+const geo=new THREE.BufferGeometry(); const W=sc.wedges;
+geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(W*3),3));
+const uv=new Float32Array(sc.uv); for(let i=1;i<uv.length;i+=2)uv[i]=1-uv[i];
+geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+let all=[],start=0; const mats=[]; const loader=new THREE.TextureLoader();
+for(const g of sc.groups){ all.push(...g.index); geo.addGroup(start,g.index.length,mats.length); start+=g.index.length;
+  const t=g.tex?await loader.loadAsync(dir+'/'+g.tex):null; if(t){t.colorSpace=THREE.SRGBColorSpace;t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8}
+  mats.push(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,alphaTest:0.4,transparent:false}));}
+geo.setIndex(all);
+const mesh=new THREE.Mesh(geo,mats); mesh.frustumCulled=false; const pivot=new THREE.Group(); pivot.add(mesh); scene.add(pivot);
+const frames={}; for(const k in sc.frames){frames[k]=sc.frames[k].data.map(dec)}
+const ELEV=(+(q.get('elev')||35))*Math.PI/180; const HALF=+(q.get('half')||60); const CY=+(q.get('cy')||55);
+const cam=new THREE.OrthographicCamera(-HALF,HALF,HALF,-HALF,-1000,1000);
+const D=300; cam.position.set(0,CY+D*Math.sin(ELEV),D*Math.cos(ELEV)); cam.lookAt(0,CY,0);
+window.info=Object.fromEntries(Object.entries(sc.frames).map(([k,v])=>[k,{n:v.n,rate:v.rate,step:v.step}]));
+window.draw=(anim,fi,yawDeg)=>{ const p=geo.attributes.position; p.array.set(frames[anim][fi]); p.needsUpdate=true;
+  pivot.rotation.y=yawDeg*Math.PI/180; renderer.render(scene,cam); return true;};
+window.ready=true;
+</script></body></html>
