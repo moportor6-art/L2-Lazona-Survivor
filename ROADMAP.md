@@ -111,6 +111,35 @@ Objetivo: que se sienta Lineage 2 en todo, no solo en los modelos. Se usan los d
 - Cada versión incluye capturas comparadas con el juego original (HUD, ventanas, efectos).
 - Lista de diferencias "intencionales" (por ser survivor) frente a "pendientes".
 
+## Opciones de gráficos y sonido (portadas del D2 Survivor)
+Se copia el esquema del D2 (`gfx.js`, `d2audio.js`, `d2music.js`, `haptics.js`, `d2camera.js`, `storage.js`) adaptado a Godot, con la interfaz en estilo L2UI. Se guardan en el móvil y no se pierden al actualizar.
+
+**Gráficos** (menú en Giran y en pausa)
+- Calidad: Baja / Media / Alta / Ultra / Personalizada (misma idea del D2: Alta = sprites originales, Ultra = sprites mejorados con IA, que llega con la 1.1).
+- Resolución de render 50 / 75 / 100 % / Nativa; límite de FPS 30 / 60 / 90 / 120 / sin límite; mostrar FPS.
+- Sombras, luz, radio de luz, árboles y vegetación, partículas, cadáveres, números de daño, temblor de pantalla, destello de crítico, filtro suave o nítido.
+- **Ajuste automático**: si los FPS caen varios segundos, baja la calidad un escalón y lo avisa.
+- Presets que se aplican de golpe y se pueden afinar a mano.
+
+**Sonido**
+- Volumen general, de efectos y de música, silenciar y música activada o no, persistentes.
+- Efectos con variantes al azar y limitador por evento para que cientos de bajas no saturen el audio; precarga perezosa.
+- Música por zona con fundido cruzado entre pistas (Giran, cada mapa, raid boss), como el D2.
+- Música y sonidos originales del cliente de Interlude.
+
+**Controles y accesibilidad**
+- Escala de botones táctiles (0,8 / 1 / 1,2), joystick y botones movibles.
+- Vibración con patrones (daño, jefe, subida de nivel, derrota); la opción se oculta si el móvil no la tiene.
+- Modo daltónico, movimiento reducido, idioma (español primero) y dificultad.
+- Cámara: zoom cerca / normal / lejos, adelantada o centrada, seguimiento suave o rígido.
+- Reiniciar ajustes a los valores de fábrica.
+
+**Orden de implementación**
+- 0.4: volúmenes, FPS y mostrar FPS, calidad Baja/Media/Alta, ajuste automático, números de daño, cámara.
+- 0.5: panel de opciones completo en L2UI, música por zona con fundido, escala del HUD.
+- 0.6: efectos de sonido por evento con limitador, vibración, accesibilidad.
+- 1.1: calidad Ultra (IA), resolución y límite de FPS de PC, remapeo de teclas y mando.
+
 ## Estado
 | Versión | Contenido | Estado |
 |---|---|---|
@@ -126,6 +155,7 @@ Objetivo: que pelear se sienta bien y que el rendimiento en móvil sea medible.
 - Números de daño, golpe crítico, sonidos de golpe y música de la zona (`music` y `sounds` del cliente).
 - **HUD L2 v1**: barras HP/MP/EXP, barra de objetivo, barra de skills y números de daño con las texturas L2UI.
 - Cámara con presets (Centrada, Suave, Adelantada, Cerca, Lejos, Inclinada).
+- Opciones de gráficos y sonido del D2 (ver la sección correspondiente): volúmenes, calidad, ajuste automático.
 - Medidor de FPS y de memoria; ajuste de la horda para mantener 300 o más enemigos fluidos.
 - Balance de la demo (ahora es demasiado fácil).
 - Criterio: 30 FPS estables con 300 enemigos en tu móvil y combate que te guste.
