@@ -58,7 +58,8 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 - ⬜ Botones táctiles: escala, mover y ocultar elementos
 - ⬜ Vibración, modo daltónico, movimiento reducido (opciones tomadas del D2)
 - **Listo cuando:** una captura del juego junto a una del original tienen el mismo estilo.
-- **Necesito de ti:** los archivos de interfaz del cliente de Interlude: `L2UI.utx`, `L2UI_CH3.utx`, `L2UI_NewTex.utx` y los de iconos. Están en la carpeta `system` o `systextures`. **Sin ellos no se puede empezar.**
+- **Recibido:** `L2UI.utx` y `L2UI_CH3.utx` (unas 1.800 texturas de interfaz, ya extraídas).
+- **Aún necesito:** los iconos de skills e ítems (suelen estar en `Icon.utx` o `SkillIcon.utx` dentro de `systextures`); no vienen dentro de L2UI.
 
 ## ⬜ 0.6 · Giran en 3D
 **Meta:** que el menú sea la ciudad, no una pantalla gris.
