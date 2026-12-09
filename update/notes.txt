@@ -1,1 +1,1 @@
-0.4: números de daño, música y sonidos del cliente, panel de Opciones (volúmenes, calidad, FPS) y ajuste automático de calidad.
+Tajo en arco al atacar, botón para cerrar y aplicar la actualización, y protección para que paquetes viejos no pisen una APK más nueva.

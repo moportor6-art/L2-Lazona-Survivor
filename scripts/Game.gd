@@ -228,7 +228,7 @@ func _process(dt: float) -> void:
 	_update_hud()
 
 func _auto_tune(dt: float) -> void:
-	if not Opts_.get_opt("auto_quality"):
+	if not Opts_.get_opt("auto_quality") or OS.has_environment("L2_NOTUNE"):
 		return
 	var target := minf(float(Engine.max_fps) if Engine.max_fps > 0 else 60.0, 60.0) * 0.8
 	if t_run > 5.0 and float(Engine.get_frames_per_second()) < target:
@@ -258,6 +258,7 @@ func _update(dt: float) -> void:
 	if mv.length() > 0.05:
 		player_pos += Vector3(mv.x, 0, mv.y) * speed * dt
 		player_dir = SpriteSet.dir_index(mv.x, mv.y)
+		player_dir_angle = atan2(mv.x, mv.y)
 	hp = minf(max_hp, hp + regen * dt)
 	_spawn(dt)
 	_weapons(dt)
@@ -329,7 +330,11 @@ func _weapons(dt: float) -> void:
 			_hurt(boss, d)
 			hit = true
 		attack_anim = 0.5
-		_ring(player_pos, r, Color(1.0, 0.7, 0.2, 0.55))
+		var tg := _nearest()
+		var ang := player_dir_angle
+		if tg != Vector3.INF:
+			ang = atan2(tg.x - player_pos.x, tg.z - player_pos.z)
+		_slash(player_pos, ang, r, Color(1.0, 0.85, 0.45, 0.9))
 	if w_blade > 0 and cd_blade <= 0.0:
 		cd_blade = 0.8 * cd_mult
 		var tgt := _nearest()
@@ -401,6 +406,51 @@ func _gain(n: int) -> void:
 		hp = minf(max_hp, hp + max_hp * 0.2)
 		Engine.get_meta("sfx").play("quest_fanfare_easy", 0.5)
 		_level_up_menu()
+
+var _arc_mesh: ArrayMesh
+var player_dir_angle := 0.0
+
+func _make_arc() -> ArrayMesh:
+	# media luna (sector entre radio 0.55 y 1.0, 130 grados) mirando a +Z
+	var verts := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var n := 18
+	var half := deg_to_rad(65.0)
+	for i in range(n + 1):
+		var a := -half + 2.0 * half * float(i) / float(n)
+		var taper := 0.55 + 0.45 * absf(a) / half   # puntas finas
+		verts.append(Vector3(sin(a), 0, cos(a)) * 1.0)
+		verts.append(Vector3(sin(a), 0, cos(a)) * (1.0 - (1.0 - 0.55) * (1.0 - absf(a) / half) * 0.9 - 0.02 * taper))
+	for i in range(n):
+		var k := i * 2
+		idx.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+func _slash(pos: Vector3, ang: float, r: float, col: Color) -> void:
+	if not Opts_.preset()["fx"]:
+		return
+	if _arc_mesh == null:
+		_arc_mesh = _make_arc()
+	var m := MeshInstance3D.new()
+	m.mesh = _arc_mesh
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = col
+	mat.no_depth_test = true
+	m.material_override = mat
+	m.position = pos + Vector3(0, 0.9, 0)
+	m.rotation.y = ang
+	m.scale = Vector3(r, 1, r)
+	add_child(m)
+	effects.append({"node": m, "t": 0.0, "mat": mat, "col": col, "slash": true, "ang": ang})
 
 func _ring(pos: Vector3, r: float, col: Color) -> void:
 	var m := MeshInstance3D.new()
@@ -677,6 +727,8 @@ func _draw_all(dt: float) -> void:
 			(fx["node"] as Node).queue_free()
 		else:
 			var c: Color = fx["col"]
+			if fx.has("slash"):
+				(fx["node"] as Node3D).rotation.y = fx["ang"] + (fx["t"] / 0.35 - 0.5) * 1.6
 			(fx["mat"] as StandardMaterial3D).albedo_color = Color(c.r, c.g, c.b, c.a * a)
 			keep.append(fx)
 	effects = keep

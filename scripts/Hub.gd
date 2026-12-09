@@ -8,6 +8,7 @@ var _updater: Updater
 var _upd_label: Label
 var _upd_btn: Button
 var _upd_info: Dictionary = {}
+var _applied := false
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -68,10 +69,11 @@ func _ready() -> void:
 		_upd_label.text = t
 		_upd_btn.disabled = false
 		_upd_info = {}
-		_upd_btn.text = "Buscar actualizaciones")
+		_upd_btn.text = "Cerrar el juego para aplicar" if ok else "Buscar actualizaciones"
+		_applied = ok)
 	_check_updates(true)
 	var ver := Label.new()
-	ver.text = "L2 La Zona Survivor - build %s (%s) - proyecto de fans, gratuito y sin fines de lucro" % [Updater.local_info().get("build", 0), Updater.local_info().get("version", "?")]
+	ver.text = "L2 La Zona Survivor - build %s (%s) - proyecto de fans, gratuito y sin fines de lucro" % [Updater.local_info().get("build", 0), Updater.local_info().get("version", "?")] + " - paquetes %d" % int(Engine.get_meta("packs_loaded", 0))
 	ver.add_theme_font_size_override("font_size", 16)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(ver)
@@ -99,7 +101,9 @@ func _check_updates(silent: bool) -> void:
 		_upd_btn.text = "Actualizar ahora"
 
 func _on_upd_pressed() -> void:
-	if _upd_info.is_empty():
+	if _applied:
+		get_tree().quit()
+	elif _upd_info.is_empty():
 		_check_updates(false)
 	elif _upd_info["needs_apk"]:
 		_updater.open_releases()
