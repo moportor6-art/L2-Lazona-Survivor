@@ -65,70 +65,60 @@ Grados del original, con el nivel al que se puede equipar cada uno:
 - **Formato de sprites validado**: el Fighter y la Queen Ant, convertidos con `l2_to_stage.py` y empaquetados con `pack.py` del repo D2, cargan y se animan en las 8 direcciones (probado en un motor Canvas). Pesan 0,7 MB (Fighter) y 3,4 MB (Queen Ant) en atlas WebP. En Godot se leerá el mismo atlas.
 - Pendiente de afinar: encuadre del Fighter, arma en mano, cierre de la muerte de jefes.
 
+## Principios de orden
+1. Primero lo que puede salir mal: rendimiento en móvil, tamaño de sprites y el mundo 3D de Giran.
+2. Todo por datos: JSON generado desde el datapack de Interlude (L2J Mobius). Clase, monstruo o misión nueva = datos nuevos.
+3. Extracción automática: un script convierte cliente + datapack en el paquete del juego, repetible en cada versión.
+4. Una clase, un mapa y un jefe completos antes de multiplicar contenido.
+
 ## Pendiente (en orden)
-### 0.2 · Pipeline de sprites, equipo y efectos
-- Render por lotes: encuadre automático, 8 direcciones, todas las animaciones, paquete ligero y atlas WebP con su JSON de animaciones (el convertidor `l2_to_stage.py` ya está hecho).
-- Presupuesto de sprites y decisión de capas.
-- Armas en mano y sets de armadura por grado (NG, D, C, B, A, S) del Fighter como prueba.
-- **Efectos de skills**: golpes, críticos, explosiones, auras y el brillo de Héroe, con las texturas de efectos del cliente.
-- **Escenarios 3D**: exportar a glTF el terreno y los objetos estáticos del cliente (árboles, rocas, edificios, ruinas) e importarlos en Godot con su iluminación.
-- Criterio: un personaje y un jefe completos dentro del motor, a tamaño real, en el móvil.
+### 0.2 · Extracción, datos y piezas de arte (en curso)
+- Convertidor del datapack de Interlude a JSON: clases, skills, ítems, NPCs, raids y drops (`tools/data`).
+- Terreno de Giran (mapa 22_22) y meshes estáticos a glTF para Godot.
+- Fighter con arma en mano y sets de armadura por grado, en 8 direcciones.
+- Presupuesto de sprites medido (cuerpo y arma en capas).
+- Criterio: Giran se ve en Godot y el Fighter sale con arma y armadura.
 
-### 0.3 · Datos, skills y núcleo survivor
-- Decidir la fuente de datos (cliente o repo anterior) y volcarlos al esquema JSON.
-- **Tabla de skills curadas** de la línea Fighter, con su tipo de survivor.
-- Núcleo survivor en Godot (GDScript): hordas con MultiMesh, XP, skills como armas, pooling y capa RPG (atributos, skills, ítems con rareza). 1 clase y 1 mapa. Criterio: 300 o más enemigos fluidos en un móvil de gama media.
-- **Cámara**: zoom, inclinación y presets (ver Principios técnicos).
-- **Interfaz y controles móviles**: joystick, barra de skills, inventario, ventana de skills.
+### 0.3 · Núcleo survivor (la prueba de fuego)
+- Godot: hordas con MultiMesh, cámara ajustable (zoom, inclinación, presets), 1 clase, joystick, skills como armas, XP. Mapa de prueba con Queen Ant.
+- Criterio: 300 o más enemigos fluidos en un móvil de gama media. Si no se logra, se ajusta el diseño antes de seguir.
 
-### 0.4 · Hub de Giran, guardado y sistema de misiones
-- Hub de Giran, mapa del mundo y desbloqueo de misiones.
-- Botón Salir con Scroll of Escape y regla de salida.
-- Guardado local, autoguardado y recuperación.
-- Cada misión es una **etapa definida por datos** (JSON): enemigos de la zona, momento de los jefes y modificadores. Estructura de 30 minutos con minijefes, raid final y furia.
-- Importar los datos reales de niveles, ubicaciones y drops de los raids.
-- Tutorial corto y selección de idioma (español e inglés).
+### 0.4 · Hub de Giran, guardado y misiones
+- Giran, mapa del mundo, misión de 30 minutos definida por datos, Scroll de salida, guardado y autoguardado.
+- Criterio: ciclo completo Giran, misión, jefe, vuelta a Giran.
 
-### 0.5 · Primeras misiones (niveles 1 y 2)
-- Nivel 1 y Ant Nest con Queen Ant, con mecánicas propias del jefe.
+### 0.5 · Primeras misiones y primera APK
+- Nivel 1 (Isla Parlante, Ruins of Agony) y Ant Nest con Queen Ant. APK por GitHub Actions, probada en móvil real.
 
-### 0.6 · Economía y equipo NG, D y C
-- Drops, adena, tienda, herrero y enchant. Sonidos y música del cliente.
+### 0.6 · Economía y audio
+- Drops, adena, tienda, herrero, enchant, equipo NG, D y C. Música y sonidos del cliente.
 
-### 0.7 · Clases y 1ª profesión (Lv 20)
-- Líneas humanas Fighter y Mystic (4 a 6 clases), con sus skills curadas.
+### 0.7 y 0.8 · Clases, 2ª profesión y misiones 3 y 4
+- Líneas Fighter y Mystic (1ª y 2ª profesión), equipo B, Core, Orfen y Zaken. Cada clase nueva entra con la misma plantilla, solo datos y sprites.
 
-### 0.8 · 2ª profesión (Lv 40), equipo B y misiones de nivel 3 y 4
-- Core, Orfen y Zaken.
-
-### 0.9 · Olimpiada semanal de raid bosses y equipo A
-- Cada semana, una lista de raids que rota y se adapta al nivel del jugador (por defecto 20 jefes, mini-runs de 3 a 5 minutos).
-- Los jefes salen de los ya desbloqueados.
-- Progreso semanal con la fecha del dispositivo.
+### 0.9 · Olimpiada semanal y equipo A
+- Lista rotativa de raids (por defecto 20, mini-runs de 3 a 5 minutos) adaptada al nivel; progreso semanal guardado.
 
 ### 1.0 · 3ª profesión, equipo S, Héroe con Infinity y modo La Zona
-- 3ª profesión (Lv 76), equipo grado S y misiones de nivel 5 y 6.
-- **Héroe**: superar el 85% de la lista semanal (por defecto 17 de 20) da el estado de Héroe durante la semana: brillo, skills de Héroe, diadema y las armas Infinity.
-- **Modo clásico offline La Zona** (Interlude con subclases acumulativas): clase principal + 3 subclases, pasivas acumulables con tope, 6 a 8 skills activas, zonas de caza por nivel con drops y respawn.
-- Balance general y pruebas de rendimiento.
+- 3ª profesión (Lv 76), equipo S, misiones 5 y 6. Héroe al superar el 85% de la lista semanal: brillo, skills, diadema y armas Infinity.
+- Modo clásico offline La Zona: clase principal + 3 subclases, pasivas acumulables con tope, zonas de caza.
+- Balance y pruebas de rendimiento.
 
 ### 1.1 · Versión PC y mejora de texturas
-- Misma base de código y datos, exportada a Windows con Godot.
-- Upscaler de IA sobre las texturas, reutilizando `upscale.py` (Real-ESRGAN) del repo D2, que ya está probado, y un selector de calidad SD/HD en el juego, con la misma configuración para todos los modelos.
-- Paquete de sprites HD y paquete ligero de móvil derivados de las texturas mejoradas.
-- Opciones de calidad, resolución, pantalla completa, interfaz escalable y controles de teclado, ratón y mando.
+- Misma base exportada a Windows. Upscaler de IA (Real-ESRGAN, `upscale.py` del repo D2), selector SD/HD, paquete de sprites HD.
+- Opciones de calidad, pantalla completa, interfaz escalable, teclado, ratón y mando.
 
 ## Después de la 1.1
 - Más razas, más crónicas (personajes y skins) y más zonas.
 - Mascotas, transformaciones, asedios y jefes épicos.
 - Posible uso selectivo de recursos de la versión móvil de Lineage 2, según el alcance del permiso y cómo se obtengan los archivos.
 
-## Decisiones pendientes
-- Repo nuevo en Godot: nombre y si es público o privado.
-- Las carpetas `maps` y `staticmeshes` pasan a ser imprescindibles, porque el mundo será 3D real.
-- Reutilizar las herramientas y el esquema de datos del repo anterior (se generaron con el datapack abierto L2J Mobius, no del cliente); para Interlude se usaría el datapack de esa crónica.
-- Carpetas del cliente por recibir: `maps`, `staticmeshes`, `sounds`, `music` y los `.dat` de `system`.
-- Alcance del permiso sobre la versión móvil.
+## Recursos (estado)
+- Cliente de Interlude recibido: `animations`, `textures`, `systextures`, `maps`, `staticmeshes`, `system`, `music` y `sounds`. No se versionan en el repo (carpeta `assets/`, ignorada).
+- Datos: datapack de L2J Mobius Interlude (y High Five para lo que falte), extraído a JSON.
+- Pendiente: los `.dat` del cliente están cifrados con una clave distinta a la de la herramienta anterior; solo se necesitan para enlazar NPCs e ítems con modelos e iconos (se resuelve por nombre mientras tanto).
+- Pendiente: alcance del permiso sobre la versión móvil y cómo se obtendrían sus archivos.
+- Pendiente: decidir si se mantiene el grado C.
 
 ## Siempre
 - Créditos y aviso de uso con la autorización de NCSoft, en el juego y en el repo.
