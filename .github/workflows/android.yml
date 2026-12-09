@@ -1,0 +1,17 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exportar APK (requiere export_presets.cfg y assets en el repo o en un release)
+        run: |
+          mkdir -p export
+          godot --headless --export-debug "Android" export/lazona.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: export/lazona.apk }
