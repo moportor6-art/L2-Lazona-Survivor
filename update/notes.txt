@@ -1,1 +1,1 @@
-Cámara con presets (Normal, Cerca, Lejos, Inclinada, Cenital) y misión más difícil.
+HUD con marco dorado y texto de vida (HP actual/máxima). Probando el actualizador.

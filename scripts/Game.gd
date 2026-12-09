@@ -18,6 +18,7 @@ var bar_hp: ProgressBar
 var bar_xp: ProgressBar
 var bar_boss: ProgressBar
 var overlay: Control
+var lbl_hp: Label
 var joy_base := Vector2.ZERO
 var joy_vec := Vector2.ZERO
 var joy_id := -1
@@ -128,6 +129,7 @@ func _build_hud() -> void:
 	hud.add_child(root)
 	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), Color(0.8, 0.15, 0.15))
 	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), Color(0.3, 0.55, 0.95))
+	lbl_hp = _label(root, Vector2(28, 14), 18)
 	lbl_time = _label(root, Vector2(560, 10), 34)
 	lbl_info = _label(root, Vector2(20, 68), 20)
 	lbl_msg = _label(root, Vector2(380, 300), 30)
@@ -152,13 +154,23 @@ func _build_hud() -> void:
 	hud.add_child(overlay)
 
 func _bar(parent: Control, pos: Vector2, sz: Vector2, col: Color) -> ProgressBar:
+	# Barra con marco dorado oscuro y relleno degradado, al estilo del HUD de L2 (provisional hasta tener las texturas L2UI).
 	var b := ProgressBar.new()
 	b.position = pos
 	b.size = sz
 	b.show_percentage = false
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.05, 0.04, 0.04, 0.85)
+	bg.set_border_width_all(2)
+	bg.border_color = Color(0.62, 0.5, 0.28)
+	bg.set_corner_radius_all(3)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = col
+	fill.set_corner_radius_all(2)
+	fill.border_width_bottom = int(sz.y * 0.4)
+	fill.border_color = col.darkened(0.35)
+	b.add_theme_stylebox_override("background", bg)
 	b.add_theme_stylebox_override("fill", fill)
 	parent.add_child(b)
 	return b
@@ -751,6 +763,7 @@ func _update_hud() -> void:
 	lbl_time.text = "%d:%02d" % [int(t_run) / 60, int(t_run) % 60]
 	bar_hp.max_value = max_hp
 	bar_hp.value = hp
+	lbl_hp.text = "HP %d / %d" % [int(ceil(hp)), int(max_hp)]
 	bar_xp.max_value = Save.xp_for_level(level)
 	bar_xp.value = xp
 	lbl_info.text = "Nv %d   Bajas %d   Enemigos %d" % [level, kills, enemies.size()]
