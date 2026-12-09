@@ -65,62 +65,102 @@ Grados del original, con el nivel al que se puede equipar cada uno:
 - **Formato de sprites validado**: el Fighter y la Queen Ant, convertidos con `l2_to_stage.py` y empaquetados con `pack.py` del repo D2, cargan y se animan en las 8 direcciones (probado en un motor Canvas). Pesan 0,7 MB (Fighter) y 3,4 MB (Queen Ant) en atlas WebP. En Godot se leerá el mismo atlas.
 - Pendiente de afinar: encuadre del Fighter, arma en mano, cierre de la muerte de jefes.
 
-## Principios de orden
-1. Primero lo que puede salir mal: rendimiento en móvil, tamaño de sprites y el mundo 3D de Giran.
-2. Todo por datos: JSON generado desde el datapack de Interlude (L2J Mobius). Clase, monstruo o misión nueva = datos nuevos.
-3. Extracción automática: un script convierte cliente + datapack en el paquete del juego, repetible en cada versión.
-4. Una clase, un mapa y un jefe completos antes de multiplicar contenido.
 
-## Pendiente (en orden)
-### 0.2 · Extracción, datos y piezas de arte (en curso)
-- Convertidor del datapack de Interlude a JSON: clases, skills, ítems, NPCs, raids y drops (`tools/data`).
-- Terreno de Giran (mapa 22_22) y meshes estáticos a glTF para Godot.
-- Fighter con arma en mano y sets de armadura por grado, en 8 direcciones.
-- Presupuesto de sprites medido (cuerpo y arma en capas).
-- Criterio: Giran se ve en Godot y el Fighter sale con arma y armadura.
+---
 
-### 0.3 · Núcleo survivor (la prueba de fuego)
-- Godot: hordas con MultiMesh, cámara ajustable (zoom, inclinación, presets), 1 clase, joystick, skills como armas, XP. Mapa de prueba con Queen Ant.
-- Criterio: 300 o más enemigos fluidos en un móvil de gama media. Si no se logra, se ajusta el diseño antes de seguir.
+# Hoja de ruta por versiones
 
-### 0.4 · Hub de Giran, guardado y misiones
-- Giran, mapa del mundo, misión de 30 minutos definida por datos, Scroll de salida, guardado y autoguardado.
-- Criterio: ciclo completo Giran, misión, jefe, vuelta a Giran.
+## Cómo se trabaja (reglas fijas)
+1. Cada versión tiene un **objetivo**, **entregables** y un **criterio de aceptación**: no se pasa a la siguiente sin cumplirlo.
+2. Cada cambio que se sube a `main` **compila solo un APK** (Releases → "ultima"). Tú pruebas en el móvil y me dices qué falla.
+3. Después de instalar el APK la primera vez, **el juego se actualiza solo** desde el menú de Giran (ver "Actualizador").
+4. Todo el contenido son **datos** (JSON del datapack de Interlude + sprites generados): clase, monstruo o misión nueva = datos nuevos, no código nuevo.
+5. Antes de cada versión se lista **qué falta** (recursos o decisiones) para que no haya sorpresas.
 
-### 0.5 · Primeras misiones y primera APK
-- Nivel 1 (Isla Parlante, Ruins of Agony) y Ant Nest con Queen Ant. APK por GitHub Actions, probada en móvil real.
+## Actualizador integrado (hecho en la 0.3)
+Mismo esquema que el del D2 Survivor, adaptado a Godot:
+- Cada compilación publica en Releases → "ultima": `lazona.apk`, `codigo.pck` (scripts, escenas, shaders, misiones), `sprites.pck` (atlas) y `manifest.json` (versión, notas, huella SHA-256 de cada paquete).
+- En Giran el juego consulta el manifiesto, enseña las notas y el tamaño, pide permiso y **descarga solo los paquetes que cambiaron**, verificando su huella. Se aplican al volver a abrir el juego.
+- Si una versión cambia la parte nativa (motor, permisos, ajustes de Android), el manifiesto sube `native` y el juego avisa de que hay que descargar la APK nueva.
+- Reglas para que funcione: no añadir `class_name` nuevos en una actualización (usar `preload`), y subir `NATIVE` en `scripts/Boot.gd` solo cuando haga falta una APK nueva.
+- Los datos del personaje (nivel, EXP, adena, misiones) viven en el móvil y no se tocan al actualizar.
 
-### 0.6 · Economía y audio
-- Drops, adena, tienda, herrero, enchant, equipo NG, D y C. Música y sonidos del cliente.
+## Estado
+| Versión | Contenido | Estado |
+|---|---|---|
+| 0.1 | Prueba gráfica: modelos del cliente a sprites de 8 direcciones | Hecha |
+| 0.2 | Extracción y datos: datapack de Interlude a JSON, mapas, modelos de Giran en glTF, texturas | Hecha en lo esencial (faltan terreno y arma en mano) |
+| 0.3 | Primer corte jugable en Godot + APK automática + actualizador | **Hecha** |
+| 0.4 a 1.1 | Ver abajo | Pendiente |
 
-### 0.7 y 0.8 · Clases, 2ª profesión y misiones 3 y 4
-- Líneas Fighter y Mystic (1ª y 2ª profesión), equipo B, Core, Orfen y Zaken. Cada clase nueva entra con la misma plantilla, solo datos y sprites.
+## 0.4 · Combate y sensaciones (siguiente)
+Objetivo: que pelear se sienta bien y que el rendimiento en móvil sea medible.
+- Arma en la mano del Fighter y sets de armadura NG a D (capas de sprite: cuerpo, arma, armadura).
+- Tajo en arco y efectos de golpe con las texturas de efectos del cliente (sustituye los círculos provisionales).
+- Números de daño, golpe crítico, sonidos de golpe y música de la zona (`music` y `sounds` del cliente).
+- Cámara con presets (Centrada, Suave, Adelantada, Cerca, Lejos, Inclinada).
+- Medidor de FPS y de memoria; ajuste de la horda para mantener 300 o más enemigos fluidos.
+- Balance de la demo (ahora es demasiado fácil).
+- Criterio: 30 FPS estables con 300 enemigos en tu móvil y combate que te guste.
+- Pruebas tuyas: FPS, joystick, tamaño de sprites, sonido.
 
-### 0.9 · Olimpiada semanal y equipo A
-- Lista rotativa de raids (por defecto 20, mini-runs de 3 a 5 minutos) adaptada al nivel; progreso semanal guardado.
+## 0.5 · Giran en 3D y hub
+Objetivo: que el menú sea la ciudad real, no una pantalla gris.
+- Terreno de Giran (TerrainInfo del mapa 22_22), edificios ya ensamblados (los 1.936 objetos), luces y agua; carga por partes para móvil.
+- Menú de Giran sobre la ciudad: NPCs tocables (teletransportador, tienda, herrero, buffer, maestro de skills y clases, almacén, Olympiad Manager), aunque algunos estén bloqueados.
+- Mapa del mundo con misiones desbloqueables.
+- Paquete de Giran como paquete de actualización aparte (`giran.pck`), para no engordar la APK.
+- Criterio: Giran se ve bien y fluida en el móvil.
 
-### 1.0 · 3ª profesión, equipo S, Héroe con Infinity y modo La Zona
-- 3ª profesión (Lv 76), equipo S, misiones 5 y 6. Héroe al superar el 85% de la lista semanal: brillo, skills, diadema y armas Infinity.
-- Modo clásico offline La Zona: clase principal + 3 subclases, pasivas acumulables con tope, zonas de caza.
-- Balance y pruebas de rendimiento.
+## 0.6 · Misiones de 30 minutos
+Objetivo: la estructura real de misión, definida por datos.
+- Estructura: oleadas de 0 a 10 min, minijefe a los 10 y 20, raid boss a los 25, furia de 25 a 30.
+- Terreno 3D real de cada zona (mapas 17_25, 18_21, 19_23) en lugar del suelo verde.
+- Misión 1: Isla Parlante / Ruins of Agony con raids básicos. Misión 2: Ant Nest con Queen Ant (completa, con sus fases).
+- Salir con Scroll of Escape, conservar EXP/loot/adena sin recompensa del raid, y repetir en Normal/Difícil/Épico.
+- Criterio: una misión completa de 30 minutos, jugable y repetible.
 
-### 1.1 · Versión PC y mejora de texturas
-- Misma base exportada a Windows. Upscaler de IA (Real-ESRGAN, `upscale.py` del repo D2), selector SD/HD, paquete de sprites HD.
-- Opciones de calidad, pantalla completa, interfaz escalable, teclado, ratón y mando.
+## 0.7 · Economía y equipo NG, D y C
+- Drops reales del datapack, adena, tienda, herrero, enchant (+3 seguro, rotura, brillo), inventario.
+- Armas y armaduras por grado con modelos y sets con sus bonos.
+- Criterio: progresión de equipo funcional de nivel 1 a 40.
+
+## 0.8 · Clases: 1ª y 2ª profesión
+- Líneas Human Fighter y Human Mystic (de Lv 20 y Lv 40), con las skills curadas (4 activas, 1 ultimate, buffs, pasivas) asignadas a tipos de survivor.
+- Maestro de skills (SP y adena) y cambio de clase.
+- Sprites de cada clase por el mismo pipeline.
+- Criterio: poder jugar 4 a 6 clases distintas con identidad propia.
+
+## 0.9 · Olimpiada semanal, equipo B y A, misiones 3 y 4
+- Lista semanal de raids que rota y se adapta al nivel (por defecto 20 jefes, mini-runs de 3 a 5 minutos).
+- Misión 3 (Cruma Tower: Core y Orfen) y misión 4 (Devil's Isle: Zaken).
+- Equipo B y A.
+- Criterio: el ciclo semanal funciona con la fecha del dispositivo.
+
+## 1.0 · Héroe, S y La Zona
+- 3ª profesión (Lv 76) y equipo grado S.
+- **Héroe**: superar el 85% de la lista semanal (17 de 20) da el estado durante la semana: brillo, skills de Héroe, diadema y las 11 armas Infinity.
+- Misiones 5 y 6: Baium, Antharas, Valakas y jefes de catacumbas.
+- **Modo clásico La Zona**: clase principal + 3 subclases acumulativas, pasivas con tope, 6 a 8 skills activas, zonas de caza por nivel. Solo mecánicas, con nombre e identidad propios; aquí se usan las reglas que tú conoces de ese servidor.
+- Balance general y pruebas de rendimiento.
+- Criterio: juego completo de principio a fin.
+
+## 1.1 · PC y mejora de texturas
+- Exportación a Windows desde el mismo proyecto.
+- Upscaler de IA (Real-ESRGAN, `upscale.py` del repo D2) y selector de calidad SD/HD; paquete HD de sprites.
+- Opciones de calidad, pantalla completa, teclado, ratón y mando. El actualizador también funciona en PC.
 
 ## Después de la 1.1
-- Más razas, más crónicas (personajes y skins) y más zonas.
-- Mascotas, transformaciones, asedios y jefes épicos.
-- Posible uso selectivo de recursos de la versión móvil de Lineage 2, según el alcance del permiso y cómo se obtengan los archivos.
+- Más razas y crónicas, mascotas, transformaciones, asedios y jefes épicos.
+- Posible uso selectivo de recursos de la versión móvil, según el alcance del permiso.
 
 ## Recursos (estado)
-- Cliente de Interlude recibido: `animations`, `textures`, `systextures`, `maps`, `staticmeshes`, `system`, `music` y `sounds`. No se versionan en el repo (carpeta `assets/`, ignorada).
-- Datos: datapack de L2J Mobius Interlude (y High Five para lo que falte), extraído a JSON.
-- Pendiente: los `.dat` del cliente están cifrados con una clave distinta a la de la herramienta anterior; solo se necesitan para enlazar NPCs e ítems con modelos e iconos (se resuelve por nombre mientras tanto).
-- Pendiente: alcance del permiso sobre la versión móvil y cómo se obtendrían sus archivos.
-- Pendiente: decidir si se mantiene el grado C.
+- Cliente de Interlude recibido por completo (modelos, animaciones, texturas, mapas, meshes estáticos, `system`, música y sonidos). El cliente de La Zona se pedirá al final, solo la carpeta `system`.
+- Datos: datapack de L2J Mobius Interlude, ya convertido a JSON en `data/gen`.
+- Pendiente: los `.dat` del cliente están cifrados con otra clave; no bloquean nada (se enlazan monstruos e ítems con modelos por nombre).
+- Pendiente: alcance del permiso de la versión móvil y cómo se entregarían esos archivos.
+- Decisión: repo **público**; los sprites procesados van en el repo; los recursos en bruto del cliente no se suben.
 
 ## Siempre
-- Créditos y aviso de uso con la autorización de NCSoft, en el juego y en el repo.
+- Créditos y aviso de uso con la autorización de NCSoft, en el juego y en el repo. Proyecto gratuito, sin donativos y sin ánimo de lucro.
 - Lista de lo que falta tras cada versión.
-- Opción de agregarlo al launcher de ports.

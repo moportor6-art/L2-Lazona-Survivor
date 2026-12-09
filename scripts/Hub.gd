@@ -4,6 +4,11 @@ extends Control
 
 signal start_mission(path: String)
 
+var _updater: Updater
+var _upd_label: Label
+var _upd_btn: Button
+var _upd_info: Dictionary = {}
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
@@ -39,8 +44,59 @@ func _ready() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(note)
+	_upd_label = Label.new()
+	_upd_label.add_theme_font_size_override("font_size", 20)
+	_upd_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_upd_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(_upd_label)
+	_upd_btn = Button.new()
+	_upd_btn.text = "Buscar actualizaciones"
+	_upd_btn.custom_minimum_size = Vector2(0, 64)
+	_upd_btn.add_theme_font_size_override("font_size", 22)
+	_upd_btn.pressed.connect(_on_upd_pressed)
+	box.add_child(_upd_btn)
+	_updater = Updater.new()
+	add_child(_updater)
+	_updater.status.connect(func(t, _p): _upd_label.text = t)
+	_updater.finished.connect(func(ok, t):
+		_upd_label.text = t
+		_upd_btn.disabled = false
+		_upd_info = {}
+		_upd_btn.text = "Buscar actualizaciones")
+	_check_updates(true)
 	var ver := Label.new()
-	ver.text = "L2 La Zona Survivor - version de prueba 0.3 - proyecto de fans, gratuito y sin fines de lucro"
+	ver.text = "L2 La Zona Survivor - build %s (%s) - proyecto de fans, gratuito y sin fines de lucro" % [Updater.local_info().get("build", 0), Updater.local_info().get("version", "?")]
 	ver.add_theme_font_size_override("font_size", 16)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(ver)
+
+func _check_updates(silent: bool) -> void:
+	_upd_btn.disabled = true
+	_upd_label.text = "Buscando actualizaciones..."
+	_upd_info = await _updater.check()
+	_upd_btn.disabled = false
+	if OS.has_environment("L2_AUTO_UPDATE") and not _upd_info.is_empty():   # solo pruebas
+		_on_upd_pressed()
+		return
+	if _upd_info.is_empty():
+		_upd_label.text = "" if silent else "Estás al día."
+		_upd_btn.text = "Buscar actualizaciones"
+		return
+	var notes := ""
+	for n in _upd_info["notes"]:
+		notes += "\n- " + String(n)
+	if _upd_info["needs_apk"]:
+		_upd_label.text = "Nueva versión %s: hay que descargar la APK nueva.%s" % [_upd_info["version"], notes]
+		_upd_btn.text = "Descargar APK"
+	else:
+		_upd_label.text = "Nueva versión %s (%.1f MB).%s" % [_upd_info["version"], float(_upd_info["size"]) / 1048576.0, notes]
+		_upd_btn.text = "Actualizar ahora"
+
+func _on_upd_pressed() -> void:
+	if _upd_info.is_empty():
+		_check_updates(false)
+	elif _upd_info["needs_apk"]:
+		_updater.open_releases()
+	else:
+		_upd_btn.disabled = true
+		_updater.apply(_upd_info)

@@ -12,7 +12,7 @@ func _ready() -> void:
 ## Solo para pruebas automáticas (L2_SHOT=<carpeta>): captura el hub y la misión.
 func _test_shots() -> void:
 	var dir := OS.get_environment("L2_SHOT")
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(float(OS.get_environment("L2_HUBWAIT")) if OS.has_environment("L2_HUBWAIT") else 1.0).timeout
 	get_viewport().get_texture().get_image().save_png(dir + "/hub.png")
 	start_mission("res://data/missions/ant_nest.json")
 	var secs := float(OS.get_environment("L2_SECS")) if OS.has_environment("L2_SECS") else 8.0
