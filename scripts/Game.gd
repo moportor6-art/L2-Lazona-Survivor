@@ -55,6 +55,8 @@ var hurt_cd := 0.0
 var enemies: Array = []
 var projectiles: Array = []
 var effects: Array = []
+var dmg_labels: Array = []
+const MAX_DMG_LABELS := 36
 var boss: Dictionary = {}
 var boss_spawned := false
 var spawn_acc := 0.0
@@ -344,6 +346,7 @@ func _hurt(e: Dictionary, d: float) -> void:
 	if e["dead"] >= 0.0:
 		return
 	e["hp"] -= d
+	_dmg_number(e["pos"], d, e == boss)
 	if e["hp"] <= 0.0:
 		e["dead"] = 0.0
 		e["t"] = 0.0
@@ -352,6 +355,22 @@ func _hurt(e: Dictionary, d: float) -> void:
 		else:
 			kills += 1
 			_gain(int(e["def"]["exp"]))
+
+func _dmg_number(pos: Vector3, d: float, big: bool) -> void:
+	if dmg_labels.size() >= MAX_DMG_LABELS:
+		return
+	var l := Label3D.new()
+	l.text = str(int(round(d)))
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = false
+	l.pixel_size = 0.012 if not big else 0.016
+	l.font_size = 48
+	l.outline_size = 10
+	l.modulate = Color(1.0, 0.85, 0.3) if big else Color(1, 1, 1)
+	l.position = pos + Vector3(randf_range(-0.3, 0.3), 1.6, 0)
+	add_child(l)
+	dmg_labels.append({"node": l, "t": 0.0})
 
 func _gain(n: int) -> void:
 	xp += n
@@ -617,6 +636,18 @@ func _draw_all(dt: float) -> void:
 	for i in range(n):
 		proj_mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, projectiles[i]["pos"]))
 	proj_mm.visible_instance_count = n
+	# numeros de dano
+	var dk: Array = []
+	for dl in dmg_labels:
+		dl["t"] += dt
+		var lab: Label3D = dl["node"]
+		if dl["t"] > 0.7:
+			lab.queue_free()
+		else:
+			lab.position.y += dt * 1.4
+			lab.modulate.a = 1.0 - dl["t"] / 0.7
+			dk.append(dl)
+	dmg_labels = dk
 	# efectos
 	var keep: Array = []
 	for fx in effects:
