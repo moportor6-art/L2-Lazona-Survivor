@@ -1,1 +1,1 @@
-Actualizador integrado: las versiones nuevas se descargan desde el juego.
+0.4: números de daño, música y sonidos del cliente, panel de Opciones (volúmenes, calidad, FPS) y ajuste automático de calidad.

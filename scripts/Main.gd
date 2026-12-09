@@ -5,6 +5,9 @@ var _current: Node = null
 
 func _ready() -> void:
 	Save.load_game()
+	var sfx := preload("res://scripts/Sfx.gd").new()
+	add_child(sfx)
+	preload("res://scripts/Opts.gd").apply()
 	show_hub()
 	if OS.has_environment("L2_SHOT"):
 		_test_shots()
@@ -27,9 +30,11 @@ func _test_shots() -> void:
 	get_tree().quit()
 
 func show_hub() -> void:
+	Engine.get_meta("sfx").music("hub")
 	_swap(Hub.new())
 
 func start_mission(mission_path: String) -> void:
+	Engine.get_meta("sfx").music("mision")
 	var g := Game.new()
 	g.mission_path = mission_path
 	_swap(g)

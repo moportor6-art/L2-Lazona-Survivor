@@ -18,12 +18,12 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.custom_minimum_size = Vector2(560, 0)
-	box.position = Vector2(360, 120)
-	box.add_theme_constant_override("separation", 18)
+	box.position = Vector2(360, 16)
+	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	var title := Label.new()
 	title.text = "GIRAN"
-	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_font_size_override("font_size", 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var info := Label.new()
@@ -34,10 +34,16 @@ func _ready() -> void:
 	var done: Array = Save.data["missions_done"]
 	var b := Button.new()
 	b.text = "Mision: Ant Nest (Demo)  -  Queen Ant" + ("   [completada]" if done.has("ant_nest") else "")
-	b.custom_minimum_size = Vector2(0, 90)
+	b.custom_minimum_size = Vector2(0, 72)
 	b.add_theme_font_size_override("font_size", 26)
 	b.pressed.connect(func(): start_mission.emit("res://data/missions/ant_nest.json"))
 	box.add_child(b)
+	var ob := Button.new()
+	ob.text = "Opciones (sonido y gráficos)"
+	ob.custom_minimum_size = Vector2(0, 56)
+	ob.add_theme_font_size_override("font_size", 22)
+	ob.pressed.connect(func(): add_child(preload("res://scripts/OptionsPanel.gd").new()))
+	box.add_child(ob)
 	var note := Label.new()
 	note.text = "Controles: WASD / joystick tactil (mitad izquierda). Ataque automatico.\nSalir de la mision: boton Salir (lanza el Scroll of Escape)."
 	note.add_theme_font_size_override("font_size", 20)
@@ -51,7 +57,7 @@ func _ready() -> void:
 	box.add_child(_upd_label)
 	_upd_btn = Button.new()
 	_upd_btn.text = "Buscar actualizaciones"
-	_upd_btn.custom_minimum_size = Vector2(0, 64)
+	_upd_btn.custom_minimum_size = Vector2(0, 56)
 	_upd_btn.add_theme_font_size_override("font_size", 22)
 	_upd_btn.pressed.connect(_on_upd_pressed)
 	box.add_child(_upd_btn)

@@ -56,7 +56,9 @@ var enemies: Array = []
 var projectiles: Array = []
 var effects: Array = []
 var dmg_labels: Array = []
-const MAX_DMG_LABELS := 36
+const Opts_ := preload("res://scripts/Opts.gd")
+var tune_t := 0.0
+var tune_bad := 0.0
 var boss: Dictionary = {}
 var boss_spawned := false
 var spawn_acc := 0.0
@@ -225,7 +227,22 @@ func _process(dt: float) -> void:
 	_draw_all(dt)
 	_update_hud()
 
+func _auto_tune(dt: float) -> void:
+	if not Opts_.get_opt("auto_quality"):
+		return
+	var target := minf(float(Engine.max_fps) if Engine.max_fps > 0 else 60.0, 60.0) * 0.8
+	if t_run > 5.0 and float(Engine.get_frames_per_second()) < target:
+		tune_bad += dt
+	else:
+		tune_bad = maxf(0.0, tune_bad - dt)
+	if tune_bad > 4.0:
+		tune_bad = 0.0
+		if Opts_.step_quality(-1):
+			lbl_msg.text = "Rendimiento bajo: calidad %s" % Opts_.get_opt("quality")
+			get_tree().create_timer(3.0).timeout.connect(func(): lbl_msg.text = "")
+
 func _update(dt: float) -> void:
+	_auto_tune(dt)
 	t_run += dt
 	player_t += dt
 	attack_anim = maxf(0.0, attack_anim - dt)
@@ -265,7 +282,7 @@ func _spawn(dt: float) -> void:
 	spawn_acc += dt * wave["rate"] * (1.0 + level * 0.06)
 	while spawn_acc >= 1.0:
 		spawn_acc -= 1.0
-		if enemies.size() < 320:
+		if enemies.size() < int(Opts_.preset()["max_enemies"]):
 			_add_enemy(_pick(wave["mix"]), 15.0 + randf() * 5.0)
 
 func _pick(mix: Dictionary) -> String:
@@ -287,6 +304,7 @@ func _add_enemy(type: String, dist: float, around: Vector3 = Vector3.INF) -> voi
 
 func _spawn_boss() -> void:
 	boss_spawned = true
+	Engine.get_meta("sfx").music("jefe")
 	var b: Dictionary = mission["boss"]
 	boss = {"type": "queen_ant", "pos": player_pos + Vector3(0, 0, -12), "hp": b["hp"], "max": b["hp"], "dir": 0,
 		"t": 0.0, "dead": -1.0, "atk": 0.0, "size": b["size"], "summon": b["summon_every"], "def": b}
@@ -346,6 +364,7 @@ func _hurt(e: Dictionary, d: float) -> void:
 	if e["dead"] >= 0.0:
 		return
 	e["hp"] -= d
+	Engine.get_meta("sfx").play_any(["dagger_1", "dagger_2", "dagger_3", "sword_small_1", "sword_small_2", "sword_small_3"], 0.08)
 	_dmg_number(e["pos"], d, e == boss)
 	if e["hp"] <= 0.0:
 		e["dead"] = 0.0
@@ -357,7 +376,7 @@ func _hurt(e: Dictionary, d: float) -> void:
 			_gain(int(e["def"]["exp"]))
 
 func _dmg_number(pos: Vector3, d: float, big: bool) -> void:
-	if dmg_labels.size() >= MAX_DMG_LABELS:
+	if not Opts_.get_opt("dmg_numbers") or dmg_labels.size() >= int(Opts_.preset()["dmg_labels"]):
 		return
 	var l := Label3D.new()
 	l.text = str(int(round(d)))
@@ -380,6 +399,7 @@ func _gain(n: int) -> void:
 		xp -= need
 		level += 1
 		hp = minf(max_hp, hp + max_hp * 0.2)
+		Engine.get_meta("sfx").play("quest_fanfare_easy", 0.5)
 		_level_up_menu()
 
 func _ring(pos: Vector3, r: float, col: Color) -> void:
@@ -668,7 +688,9 @@ func _update_hud() -> void:
 	bar_hp.value = hp
 	bar_xp.max_value = Save.xp_for_level(level)
 	bar_xp.value = xp
-	lbl_info.text = "Nv %d   Bajas %d   Enemigos %d   FPS %d" % [level, kills, enemies.size(), Engine.get_frames_per_second()]
+	lbl_info.text = "Nv %d   Bajas %d   Enemigos %d" % [level, kills, enemies.size()]
+	if Opts_.get_opt("show_fps"):
+		lbl_info.text += "   FPS %d" % Engine.get_frames_per_second()
 	if not boss.is_empty():
 		bar_boss.visible = true
 		bar_boss.max_value = boss["max"]
