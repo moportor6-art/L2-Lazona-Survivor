@@ -1,1 +1,1 @@
-HUD con marco dorado y texto de vida (HP actual/máxima). Probando el actualizador.
+Barras de vida y experiencia con las texturas originales de la interfaz de Lineage 2.

@@ -14,9 +14,9 @@ var hud: CanvasLayer
 var lbl_time: Label
 var lbl_info: Label
 var lbl_msg: Label
-var bar_hp: ProgressBar
-var bar_xp: ProgressBar
-var bar_boss: ProgressBar
+var bar_hp: TextureProgressBar
+var bar_xp: TextureProgressBar
+var bar_boss: TextureProgressBar
 var overlay: Control
 var lbl_hp: Label
 var joy_base := Vector2.ZERO
@@ -127,15 +127,15 @@ func _build_hud() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(root)
-	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), Color(0.8, 0.15, 0.15))
-	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), Color(0.3, 0.55, 0.95))
+	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), "hp")
+	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), "exp")
 	lbl_hp = _label(root, Vector2(28, 14), 18)
 	lbl_time = _label(root, Vector2(560, 10), 34)
 	lbl_info = _label(root, Vector2(20, 68), 20)
 	lbl_msg = _label(root, Vector2(380, 300), 30)
 	lbl_msg.size = Vector2(520, 60)
 	lbl_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bar_boss = _bar(root, Vector2(340, 664), Vector2(600, 24), Color(0.6, 0.1, 0.5))
+	bar_boss = _bar(root, Vector2(340, 664), Vector2(600, 24), "cp")
 	bar_boss.visible = false
 	var salir := _button(root, "Salir", Vector2(1160, 12), Vector2(100, 56))
 	salir.pressed.connect(_on_salir)
@@ -153,25 +153,15 @@ func _build_hud() -> void:
 	overlay.visible = false
 	hud.add_child(overlay)
 
-func _bar(parent: Control, pos: Vector2, sz: Vector2, col: Color) -> ProgressBar:
-	# Barra con marco dorado oscuro y relleno degradado, al estilo del HUD de L2 (provisional hasta tener las texturas L2UI).
-	var b := ProgressBar.new()
+func _bar(parent: Control, pos: Vector2, sz: Vector2, kind: String) -> TextureProgressBar:
+	# Barras con las texturas originales de L2UI_CH3 (ps_hpbar, ps_expbar, ps_cpbar...).
+	var b := TextureProgressBar.new()
 	b.position = pos
 	b.size = sz
-	b.show_percentage = false
+	b.nine_patch_stretch = true
+	b.texture_under = load("res://assets/ui/ps_%sbar_back.png" % kind)
+	b.texture_progress = load("res://assets/ui/ps_%sbar.png" % kind)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.05, 0.04, 0.04, 0.85)
-	bg.set_border_width_all(2)
-	bg.border_color = Color(0.62, 0.5, 0.28)
-	bg.set_corner_radius_all(3)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = col
-	fill.set_corner_radius_all(2)
-	fill.border_width_bottom = int(sz.y * 0.4)
-	fill.border_color = col.darkened(0.35)
-	b.add_theme_stylebox_override("background", bg)
-	b.add_theme_stylebox_override("fill", fill)
 	parent.add_child(b)
 	return b
 

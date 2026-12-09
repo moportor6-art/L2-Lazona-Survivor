@@ -10,7 +10,7 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 |---|---|---|---|
 | 0.1 a 0.3 | Base técnica | Juego jugable en APK con actualizador | ✅ |
 | **0.4** | Combate con buena sensación | Daño, sonido, tajo, opciones, cámara, rendimiento medido | 🔧 casi |
-| 0.5 | Interfaz de Lineage 2 | HUD y menús con el aspecto original | ⛔ necesito `L2UI` |
+| 0.5 | Interfaz de Lineage 2 | HUD y menús con el aspecto original | 🔧 empezada (`L2UI` recibido) |
 | 0.6 | Giran en 3D | La ciudad real como menú | ⬜ |
 | 0.7 | Misiones de 30 minutos | Zonas 3D reales, jefes, salir con pergamino | ⬜ |
 | 0.8 | Economía y equipo | Tienda, herrero, enchant, armas y armaduras NG a C | ⬜ |
@@ -49,9 +49,10 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 - **Listo cuando:** 30 FPS estables con 300 enemigos en tu móvil y el combate te gusta.
 - **Necesito de ti:** los FPS que marca en la misión con calidad Alta, cómo se siente el joystick y si los sprites se ven del tamaño correcto.
 
-## ⛔ 0.5 · Interfaz de Lineage 2
+## 🔧 0.5 · Interfaz de Lineage 2
 **Meta:** que se vea como la interfaz del juego original.
-- ⬜ HUD con texturas L2UI: barras HP/MP/CP/EXP, barra de objetivo, barra de skills, buffs con temporizador, minimapa
+- ✅ Barras de vida y experiencia con las texturas originales (`ps_hpbar`, `ps_expbar`)
+- ⬜ HUD con texturas L2UI: resto (CP/MP,  barra de objetivo, barra de skills, buffs con temporizador, minimapa
 - ⬜ Menús y ventanas con marcos y botones originales: opciones, diálogo de NPC, selección de personaje, carga, créditos
 - ⬜ Iconos reales de skills e ítems
 - ⬜ Botones táctiles: escala, mover y ocultar elementos
@@ -122,7 +123,7 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 | Qué | Para | Cuándo |
 |---|---|---|
 | FPS y sensaciones en tu móvil (calidad Alta) | 0.4 | Ahora |
-| Archivos de interfaz `L2UI*.utx` e iconos | 0.5 | Antes de empezar la 0.5 |
+| Iconos de skills e ítems (`Icon*.utx`) | 0.5 | Cuando puedas |
 | Decidir si hay grado C | 0.8 | Antes de la 0.8 |
 | Alcance del permiso de la versión móvil y cómo conseguir esos archivos | Opcional | Cuando quieras |
 | Carpeta `system` del cliente de La Zona | 1.0 | Al llegar a la 1.0 |
