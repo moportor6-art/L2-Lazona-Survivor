@@ -54,12 +54,12 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 - ✅ Barras de vida y experiencia con las texturas originales (`ps_hpbar`, `ps_expbar`)
 - ⬜ HUD con texturas L2UI: resto (CP/MP,  barra de objetivo, barra de skills, buffs con temporizador, minimapa
 - ⬜ Menús y ventanas con marcos y botones originales: opciones, diálogo de NPC, selección de personaje, carga, créditos
-- ⬜ Iconos reales de skills e ítems
+- ⬜ Iconos reales de skills e ítems (ya extraídos)
 - ⬜ Botones táctiles: escala, mover y ocultar elementos
 - ⬜ Vibración, modo daltónico, movimiento reducido (opciones tomadas del D2)
 - **Listo cuando:** una captura del juego junto a una del original tienen el mismo estilo.
 - **Recibido:** `L2UI.utx` y `L2UI_CH3.utx` (unas 1.800 texturas de interfaz, ya extraídas).
-- **Aún necesito:** los iconos de skills e ítems (suelen estar en `Icon.utx` o `SkillIcon.utx` dentro de `systextures`); no vienen dentro de L2UI.
+- **Recibido también:** `Icon.utx` con 4.003 iconos (880 de skills y más de 1.700 de ítems), enlazados por nombre con los datos del datapack.
 
 ## ⬜ 0.6 · Giran en 3D
 **Meta:** que el menú sea la ciudad, no una pantalla gris.
@@ -124,7 +124,6 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 | Qué | Para | Cuándo |
 |---|---|---|
 | FPS y sensaciones en tu móvil (calidad Alta) | 0.4 | Ahora |
-| Iconos de skills e ítems (`Icon*.utx`) | 0.5 | Cuando puedas |
 | Decidir si hay grado C | 0.8 | Antes de la 0.8 |
 | Alcance del permiso de la versión móvil y cómo conseguir esos archivos | Opcional | Cuando quieras |
 | Carpeta `system` del cliente de La Zona | 1.0 | Al llegar a la 1.0 |
