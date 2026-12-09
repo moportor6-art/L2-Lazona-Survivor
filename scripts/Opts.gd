@@ -5,7 +5,7 @@ extends RefCounted
 const DEFAULTS := {
 	"master": 0.8, "sfx": 0.8, "music": 0.5, "muted": false,
 	"quality": "alta", "auto_quality": true, "show_fps": true,
-	"dmg_numbers": true, "fps_cap": 60, "shake": true,
+	"dmg_numbers": true, "cam_preset": 0, "fps_cap": 60, "shake": true,
 }
 const PRESETS := {
 	"baja":  {"max_enemies": 160, "dmg_labels": 12, "fx": false, "fps_cap": 30},

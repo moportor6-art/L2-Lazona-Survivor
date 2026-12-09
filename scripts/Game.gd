@@ -57,6 +57,7 @@ var projectiles: Array = []
 var effects: Array = []
 var dmg_labels: Array = []
 const Opts_ := preload("res://scripts/Opts.gd")
+const CAM_PRESETS := [["Normal", 10.0, 50.0], ["Cerca", 7.0, 50.0], ["Lejos", 16.0, 50.0], ["Inclinada", 11.0, 36.0], ["Cenital", 14.0, 70.0]]
 var tune_t := 0.0
 var tune_bad := 0.0
 var boss: Dictionary = {}
@@ -73,6 +74,7 @@ func _ready() -> void:
 	mission = JSON.parse_string(FileAccess.get_file_as_string(mission_path))
 	_build_world()
 	_build_hud()
+	_apply_cam(int(Opts_.get_opt("cam_preset")), false)
 	for id in ["chars/l2fighter", "monsters/queen_ant", "monsters/ant", "monsters/ant_soldier", "monsters/ant_larva"]:
 		var s := SpriteSet.load_set("res://assets/sprites/" + id)
 		sets[s.id] = s
@@ -139,8 +141,11 @@ func _build_hud() -> void:
 	zin.pressed.connect(func(): cam_zoom = clampf(cam_zoom - 2.0, 6.0, 26.0))
 	var zout := _button(root, "-", Vector2(1212, 80), Vector2(48, 48))
 	zout.pressed.connect(func(): cam_zoom = clampf(cam_zoom + 2.0, 6.0, 26.0))
-	var tilt := _button(root, "Incl.", Vector2(1160, 134), Vector2(100, 44))
-	tilt.pressed.connect(func(): cam_pitch = 35.0 if cam_pitch > 45.0 else (60.0 if cam_pitch < 40.0 else 52.0))
+	var tilt := _button(root, "Cámara", Vector2(1160, 134), Vector2(100, 44))
+	tilt.pressed.connect(func():
+		var i := (int(Opts_.get_opt("cam_preset")) + 1) % CAM_PRESETS.size()
+		Opts_.set_opt("cam_preset", i)
+		_apply_cam(i, true))
 	overlay = Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.visible = false
@@ -226,6 +231,14 @@ func _process(dt: float) -> void:
 		_update(dt)
 	_draw_all(dt)
 	_update_hud()
+
+func _apply_cam(i: int, announce: bool) -> void:
+	var c: Array = CAM_PRESETS[i]
+	cam_zoom = c[1]
+	cam_pitch = c[2]
+	if announce:
+		lbl_msg.text = "Cámara: %s" % c[0]
+		get_tree().create_timer(1.5).timeout.connect(func(): lbl_msg.text = "")
 
 func _auto_tune(dt: float) -> void:
 	if not Opts_.get_opt("auto_quality") or OS.has_environment("L2_NOTUNE"):
