@@ -85,6 +85,32 @@ Mismo esquema que el del D2 Survivor, adaptado a Godot:
 - Reglas para que funcione: no añadir `class_name` nuevos en una actualización (usar `preload`), y subir `NATIVE` en `scripts/Boot.gd` solo cuando haga falta una APK nueva.
 - Los datos del personaje (nivel, EXP, adena, misiones) viven en el móvil y no se tocan al actualizar.
 
+## Fidelidad al Lineage 2 (transversal, todas las versiones)
+Objetivo: que se sienta Lineage 2 en todo, no solo en los modelos. Se usan los datos y recursos del cliente de Interlude (y High Five solo donde falte algo).
+
+**Sistema (datos reales del datapack)**
+- Stats, fórmulas de daño, críticos, velocidades de ataque y lanzamiento, rangos, cooldowns y consumo de MP tal como en el juego, adaptados al ritmo survivor.
+- Skills con nombre, icono, descripción, nivel y efecto originales; buffs, debuffs y pasivas con su duración y apilado.
+- Monstruos, raids, drops, equipo, sets, grados y enchant desde los XML. Niveles, EXP y SP con la tabla original.
+- Clases y árbol de profesiones como en Interlude; sistema de skills (maestro, SP, adena) y de enchant con sus reglas.
+
+**Gráficos y audio**
+- Modelos, animaciones, texturas, efectos de skills, iluminación y mapas del cliente.
+- Música por zona, sonidos de golpe, de skills, de NPCs y de interfaz del cliente.
+
+**Interfaz, HUD y menús (L2UI)**
+- Texturas originales de `L2UI` / `L2UI_CH3` (marcos, botones, barras, ventanas, iconos de skills e ítems, cursores).
+- HUD: barras HP/MP/CP y EXP estilo L2, barra de objetivo con nombre y nivel, barra de skills, buffs con iconos y temporizador, minimapa y ping de jefe.
+- Ventanas: inventario con casillas e iconos, equipo (muñeco con ranuras por grado), skills, estado del personaje, mapa del mundo, tienda, herrero y enchant, maestro de clases, Olimpiada, misiones.
+- Chat/registro de sistema con mensajes originales (EXP ganada, adena, drops, "Level up!").
+- Estilo de Giran: NPCs con diálogo en ventana HTML clásica, nombres flotantes y títulos.
+- Adaptación táctil: botones grandes, joystick, atajos de skills, opción de ocultar o mover elementos del HUD, escala de interfaz.
+- Pantallas: selección de clase, creación de personaje, carga con arte del cliente, logos y créditos.
+
+**Cómo se verifica**
+- Cada versión incluye capturas comparadas con el juego original (HUD, ventanas, efectos).
+- Lista de diferencias "intencionales" (por ser survivor) frente a "pendientes".
+
 ## Estado
 | Versión | Contenido | Estado |
 |---|---|---|
@@ -98,6 +124,7 @@ Objetivo: que pelear se sienta bien y que el rendimiento en móvil sea medible.
 - Arma en la mano del Fighter y sets de armadura NG a D (capas de sprite: cuerpo, arma, armadura).
 - Tajo en arco y efectos de golpe con las texturas de efectos del cliente (sustituye los círculos provisionales).
 - Números de daño, golpe crítico, sonidos de golpe y música de la zona (`music` y `sounds` del cliente).
+- **HUD L2 v1**: barras HP/MP/EXP, barra de objetivo, barra de skills y números de daño con las texturas L2UI.
 - Cámara con presets (Centrada, Suave, Adelantada, Cerca, Lejos, Inclinada).
 - Medidor de FPS y de memoria; ajuste de la horda para mantener 300 o más enemigos fluidos.
 - Balance de la demo (ahora es demasiado fácil).
@@ -109,6 +136,7 @@ Objetivo: que el menú sea la ciudad real, no una pantalla gris.
 - Terreno de Giran (TerrainInfo del mapa 22_22), edificios ya ensamblados (los 1.936 objetos), luces y agua; carga por partes para móvil.
 - Menú de Giran sobre la ciudad: NPCs tocables (teletransportador, tienda, herrero, buffer, maestro de skills y clases, almacén, Olympiad Manager), aunque algunos estén bloqueados.
 - Mapa del mundo con misiones desbloqueables.
+- **Menús L2UI**: ventana de diálogo de NPC, selección de personaje, pantalla de carga y marcos/botones originales en todos los menús.
 - Paquete de Giran como paquete de actualización aparte (`giran.pck`), para no engordar la APK.
 - Criterio: Giran se ve bien y fluida en el móvil.
 
@@ -123,11 +151,13 @@ Objetivo: la estructura real de misión, definida por datos.
 ## 0.7 · Economía y equipo NG, D y C
 - Drops reales del datapack, adena, tienda, herrero, enchant (+3 seguro, rotura, brillo), inventario.
 - Armas y armaduras por grado con modelos y sets con sus bonos.
+- **Ventanas L2**: inventario, equipo (muñeco), tienda, herrero y enchant con iconos reales de ítems.
 - Criterio: progresión de equipo funcional de nivel 1 a 40.
 
 ## 0.8 · Clases: 1ª y 2ª profesión
 - Líneas Human Fighter y Human Mystic (de Lv 20 y Lv 40), con las skills curadas (4 activas, 1 ultimate, buffs, pasivas) asignadas a tipos de survivor.
 - Maestro de skills (SP y adena) y cambio de clase.
+- **Ventana de skills** con iconos y descripciones originales, buffs con temporizador, chat/registro de sistema.
 - Sprites de cada clase por el mismo pipeline.
 - Criterio: poder jugar 4 a 6 clases distintas con identidad propia.
 
@@ -142,6 +172,7 @@ Objetivo: la estructura real de misión, definida por datos.
 - **Héroe**: superar el 85% de la lista semanal (17 de 20) da el estado durante la semana: brillo, skills de Héroe, diadema y las 11 armas Infinity.
 - Misiones 5 y 6: Baium, Antharas, Valakas y jefes de catacumbas.
 - **Modo clásico La Zona**: clase principal + 3 subclases acumulativas, pasivas con tope, 6 a 8 skills activas, zonas de caza por nivel. Solo mecánicas, con nombre e identidad propios; aquí se usan las reglas que tú conoces de ese servidor.
+- Pase final de fidelidad: revisión de HUD, ventanas, textos, sonidos y efectos frente al original.
 - Balance general y pruebas de rendimiento.
 - Criterio: juego completo de principio a fin.
 
