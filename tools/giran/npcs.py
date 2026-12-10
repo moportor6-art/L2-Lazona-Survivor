@@ -22,6 +22,8 @@ for mk in re.finditer(r"<npcmaker ([^>]*)>(.*?)</npcmaker>", s, re.S):
             nm, t, ty = N[i]
             out.append({"id": i, "name": nm, "title": t, "role": ROLES[i], "x": round(x * .01, 2), "z": round(-y * .01, 2), "y": -34.0, "h": h})
 lay = json.load(open(lin, encoding="utf-8"))
+import glob as _g, os as _o
 lay["npcs"] = out; lay["ground"] = -34.0
+lay["ground_tex"] = [_o.path.basename(x) for x in _g.glob(_o.path.dirname(lout) + "/tex/Giran_floor01_*") if not x.endswith(".import")][0]
 json.dump(lay, open(lout, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print(len(out), "NPCs")

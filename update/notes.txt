@@ -1,1 +1,1 @@
-Giran en 3D: ciudad con edificios del cliente, 13 NPCs reales, movimiento con colisiones y diálogos. Descarga el paquete giran.pck (~30 MB, usa Wi-Fi).
+Arreglo de Giran: el suelo adoquinado ya se ve en el teléfono (antes salía en blanco).

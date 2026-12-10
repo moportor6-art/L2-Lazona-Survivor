@@ -175,9 +175,9 @@ func _load_city() -> void:
 
 func _build_ground(lay: Dictionary) -> void:
 	var tex: Texture2D = null
-	for f in DirAccess.get_files_at(DIR + "tex"):
-		if f.begins_with("Giran_floor01_") and (f.ends_with(".jpg") or f.ends_with(".png")) and not f.ends_with(".import"):
-			tex = load(DIR + "tex/" + f)
+	var tn := str(lay.get("ground_tex", ""))
+	if tn != "" and ResourceLoader.exists(DIR + "tex/" + tn):
+		tex = load(DIR + "tex/" + tn)
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1200, 1200)
@@ -197,7 +197,7 @@ func _build_ground(lay: Dictionary) -> void:
 	if tex:
 		m2.albedo_texture = tex
 	m2.uv1_scale = Vector3(30, 30, 1)
-	m2.albedo_color = Color(0.9, 0.88, 0.82)
+	m2.albedo_color = Color(0.9, 0.88, 0.82) if tex else Color(0.42, 0.37, 0.32)
 	m2.roughness = 1.0
 	p.material_override = m2
 	p.position = Vector3(float(c[0]), ground_y - 0.03, float(c[1]))
