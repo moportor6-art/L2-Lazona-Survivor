@@ -151,10 +151,10 @@ Las reglas completas del juego están en `DISENO.md`.
 - ✅ Cliente de Interlude: modelos, animaciones, texturas, mapas, meshes, música, sonidos, interfaz (`L2UI`), iconos y `.dat` (ya se descifran).
 - ✅ Datos: datapack de Interlude en JSON, con enlaces a modelos y texturas de NPCs y armas.
 - ✅ Cliente de La Zona recibido (solo mecánicas; lo propio del servidor no se usa).
-- ⛔ Pendiente tuyo: decidir el grado C; alcance del permiso de la versión móvil; cómo funciona el modo La Zona.
+- ⛔ Pendiente tuyo: decidir el grado C; cómo funciona el modo La Zona; conseguir de NCSoft los archivos legibles (o la clave) de Lineage 2M y Lineage 2 Revolution, si quieres usarlos.
 
 ## Qué se deja fuera y por qué
 - **Multijugador, tienda de pago, donativos:** es offline, gratuito y sin lucro.
 - **Contenido propio de servidores privados** (trajes, armas y sistemas propios): fuera del permiso de NCSoft.
-- **Recursos del juego móvil:** no hasta aclarar el permiso (y están cifrados).
+- **Recursos de Lineage 2M y Revolution:** permitidos según NCSoft, pero solo cuando haya archivos legibles o una clave entregada por ellos; no se extraen claves de los juegos.
 - **Más razas, mascotas, transformaciones y asedios:** después de la 1.1.
