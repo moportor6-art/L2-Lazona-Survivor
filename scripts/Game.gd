@@ -339,7 +339,8 @@ func _apply_cam(i: int, announce: bool) -> void:
 func _auto_tune(dt: float) -> void:
 	if not Opts_.get_opt("auto_quality") or OS.has_environment("L2_NOTUNE"):
 		return
-	var target := minf(float(Engine.max_fps) if Engine.max_fps > 0 else 60.0, 60.0) * 0.8
+	var hz := maxf(60.0, DisplayServer.screen_get_refresh_rate())
+	var target := (float(Engine.max_fps) if Engine.max_fps > 0 else hz) * 0.7
 	if t_run > 5.0 and float(Engine.get_frames_per_second()) < target:
 		tune_bad += dt
 	else:

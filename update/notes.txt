@@ -1,1 +1,1 @@
-Maná (MP) que gastan los skills, escudo CP que absorbe daño, buffs con icono y temporizador (Furia al subir de nivel, Viento veloz cada 25 bajas) y nuevas mejoras de maná y CP.
+Límite de FPS corregido: 90, 120 y Sin límite ya se respetan (antes la calidad los frenaba en 60).

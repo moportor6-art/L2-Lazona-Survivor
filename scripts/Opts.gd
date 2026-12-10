@@ -38,7 +38,12 @@ static func step_quality(delta: int) -> bool:
 
 static func apply() -> void:
 	var cap: int = int(get_opt("fps_cap"))
-	Engine.max_fps = mini(cap, int(preset()["fps_cap"])) if cap > 0 else int(preset()["fps_cap"])
+	# El límite lo decide solo el jugador (0 = sin límite). La calidad Baja sí fuerza 30.
+	if get_opt("quality") == "baja":
+		cap = 30 if cap == 0 else mini(cap, 30)
+	Engine.max_fps = cap
+	# Con más de 60 FPS la sincronía vertical no debe frenar el juego.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if (cap == 0 or cap > 60) else DisplayServer.VSYNC_ENABLED)
 	var sfx = Engine.get_meta("sfx", null)
 	if sfx:
 		sfx.refresh_volumes()

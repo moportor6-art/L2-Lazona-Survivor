@@ -30,7 +30,7 @@ func _ready() -> void:
 	_check(v, "Silenciar todo", "muted")
 	_choice(v, "Calidad gráfica", "quality", [["baja", "Baja"], ["media", "Media"], ["alta", "Alta"]])
 	_check(v, "Ajuste automático de calidad", "auto_quality")
-	_choice(v, "Límite de FPS", "fps_cap", [[30, "30"], [60, "60"], [90, "90"], [0, "Sin límite"]])
+	_choice(v, "Límite de FPS", "fps_cap", [[30, "30"], [60, "60"], [90, "90"], [120, "120"], [0, "Sin límite"]])
 	_check(v, "Mostrar FPS", "show_fps")
 	_check(v, "Números de daño", "dmg_numbers")
 	var b := Button.new()
