@@ -672,6 +672,1089 @@
      "id": 213
     }
    ]
+  },
+  "Shillien Knight": {
+   "3a": "Shillien Templar",
+   "active": [
+    {
+     "name": "Freezing Strike",
+     "id": 105
+    },
+    {
+     "name": "Lightning Strike",
+     "id": 279
+    },
+    {
+     "name": "Drain Health",
+     "id": 70
+    },
+    {
+     "name": "Summon Vampiric Cubic",
+     "id": 22
+    }
+   ],
+   "ultimate": {
+    "name": "Judgment",
+    "id": 401
+   },
+   "buffs": [
+    {
+     "name": "Guard Stance",
+     "id": 288
+    },
+    {
+     "name": "Ultimate Defense",
+     "id": 110
+    },
+    {
+     "name": "Final Fortress",
+     "id": 291
+    }
+   ],
+   "passives": [
+    {
+     "name": "Shield Mastery",
+     "id": 153
+    },
+    {
+     "name": "Cubic Mastery",
+     "id": 143
+    },
+    {
+     "name": "Magic Resistance",
+     "id": 147
+    },
+    {
+     "name": "Touch of Death",
+     "id": 342
+    }
+   ]
+  },
+  "Bladedancer": {
+   "3a": "Spectral Dancer",
+   "active": [
+    {
+     "name": "Poison Blade Dance",
+     "id": 84
+    },
+    {
+     "name": "Demonic Blade Dance",
+     "id": 408
+    },
+    {
+     "name": "Freezing Strike",
+     "id": 105
+    },
+    {
+     "name": "Sting",
+     "id": 223
+    }
+   ],
+   "ultimate": {
+    "name": "Siren's Dance",
+    "id": 365
+   },
+   "buffs": [
+    {
+     "name": "Dance of Fury",
+     "id": 275
+    },
+    {
+     "name": "Dance of the Warrior",
+     "id": 271
+    },
+    {
+     "name": "Dance of the Vampire",
+     "id": 310
+    }
+   ],
+   "passives": [
+    {
+     "name": "Dual Weapon Mastery",
+     "id": 144
+    },
+    {
+     "name": "Magic Resistance",
+     "id": 147
+    },
+    {
+     "name": "Focus Mind",
+     "id": 191
+    },
+    {
+     "name": "Battle Force",
+     "id": 426
+    }
+   ]
+  },
+  "Abyss Walker": {
+   "3a": "Ghost Hunter",
+   "active": [
+    {
+     "name": "Backstab",
+     "id": 30
+    },
+    {
+     "name": "Mortal Strike",
+     "id": 410
+    },
+    {
+     "name": "Blinding Blow",
+     "id": 321
+    },
+    {
+     "name": "Sand Bomb",
+     "id": 412
+    }
+   ],
+   "ultimate": {
+    "name": "Deadly Blow",
+    "id": 263
+   },
+   "buffs": [
+    {
+     "name": "Ultimate Evasion",
+     "id": 111
+    },
+    {
+     "name": "Veil",
+     "id": 106
+    },
+    {
+     "name": "Silent Move",
+     "id": 221
+    }
+   ],
+   "passives": [
+    {
+     "name": "Critical Power",
+     "id": 193
+    },
+    {
+     "name": "Dagger Mastery",
+     "id": 209
+    },
+    {
+     "name": "Boost Evasion",
+     "id": 198
+    },
+    {
+     "name": "Lethal Blow",
+     "id": 344
+    }
+   ]
+  },
+  "Phantom Ranger": {
+   "3a": "Ghost Sentinel",
+   "active": [
+    {
+     "name": "Double Shot",
+     "id": 19
+    },
+    {
+     "name": "Rapid Shot",
+     "id": 99
+    },
+    {
+     "name": "Stunning Shot",
+     "id": 101
+    },
+    {
+     "name": "Dead Eye",
+     "id": 414
+    }
+   ],
+   "ultimate": {
+    "name": "Fatal Counter",
+    "id": 314
+   },
+   "buffs": [
+    {
+     "name": "Soul of Sagittarius",
+     "id": 303
+    },
+    {
+     "name": "Spirit of Sagittarius",
+     "id": 415
+    },
+    {
+     "name": "Pain of Sagittarius",
+     "id": 417
+    }
+   ],
+   "passives": [
+    {
+     "name": "Bow Mastery",
+     "id": 208
+    },
+    {
+     "name": "Long Shot",
+     "id": 113
+    },
+    {
+     "name": "Quick Step",
+     "id": 169
+    },
+    {
+     "name": "Lethal Shot",
+     "id": 343
+    }
+   ]
+  },
+  "Spellhowler": {
+   "3a": "Storm Screamer",
+   "active": [
+    {
+     "name": "Hurricane",
+     "id": 1239
+    },
+    {
+     "name": "Tempest",
+     "id": 1176
+    },
+    {
+     "name": "Aura Flash",
+     "id": 1417
+    },
+    {
+     "name": "Demon Wind",
+     "id": 1291
+    }
+   ],
+   "ultimate": {
+    "name": "Elemental Storm",
+    "id": 1294
+   },
+   "buffs": [
+    {
+     "name": "Clear Mind",
+     "id": 1297
+    },
+    {
+     "name": "Seed of Wind",
+     "id": 1287
+    },
+    {
+     "name": "Aura Symphony",
+     "id": 1288
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    },
+    {
+     "name": "Cyclone",
+     "id": 1420
+    }
+   ]
+  },
+  "Phantom Summoner": {
+   "3a": "Spectral Master",
+   "active": [
+    {
+     "name": "Summon Phantom Cubic",
+     "id": 33
+    },
+    {
+     "name": "Summon Spark Cubic",
+     "id": 1281
+    },
+    {
+     "name": "Wind Shackle",
+     "id": 1206
+    },
+    {
+     "name": "Mass Surrender to Wind",
+     "id": 1385
+    }
+   ],
+   "ultimate": {
+    "name": "Summon Nightshade",
+    "id": 1333
+   },
+   "buffs": [
+    {
+     "name": "Servitor Haste",
+     "id": 1141
+    },
+    {
+     "name": "Servitor Empowerment",
+     "id": 1299
+    },
+    {
+     "name": "Servitor Blessing",
+     "id": 1301
+    }
+   ],
+   "passives": [
+    {
+     "name": "Cubic Mastery",
+     "id": 143
+    },
+    {
+     "name": "Mighty Servitor",
+     "id": 1146
+    },
+    {
+     "name": "Servitor Magic Shield",
+     "id": 1139
+    },
+    {
+     "name": "Final Servitor",
+     "id": 1349
+    }
+   ]
+  },
+  "Shillien Elder": {
+   "3a": "Shillien Saint",
+   "active": [
+    {
+     "name": "Greater Heal",
+     "id": 1217
+    },
+    {
+     "name": "Greater Group Heal",
+     "id": 1219
+    },
+    {
+     "name": "Death Whisper",
+     "id": 1242
+    },
+    {
+     "name": "Mana Burn",
+     "id": 1398
+    }
+   ],
+   "ultimate": {
+    "name": "Invocation",
+    "id": 1430
+   },
+   "buffs": [
+    {
+     "name": "Vampiric Rage",
+     "id": 4399
+    },
+    {
+     "name": "Guidance",
+     "id": 1240
+    },
+    {
+     "name": "Focus",
+     "id": 1077
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Mana Recovery",
+     "id": 229
+    },
+    {
+     "name": "Mental Shield",
+     "id": 1035
+    },
+    {
+     "name": "Divine Lore",
+     "id": 436
+    },
+    {
+     "name": "Mass Recharge",
+     "id": 1428
+    }
+   ]
+  },
+  "Warsmith": {
+   "3a": "Maestro",
+   "active": [
+    {
+     "name": "Summon Siege Golem",
+     "id": 13
+    },
+    {
+     "name": "Summon Mechanic Golem",
+     "id": 25
+    },
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    },
+    {
+     "name": "Wrath",
+     "id": 320
+    }
+   ],
+   "ultimate": {
+    "name": "Summon Big Boom",
+    "id": 301
+   },
+   "buffs": [
+    {
+     "name": "War Frenzy",
+     "id": 424
+    },
+    {
+     "name": "Summon Wild Hog Cannon",
+     "id": 299
+    },
+    {
+     "name": "Summon Swoop Cannon",
+     "id": 448
+    }
+   ],
+   "passives": [
+    {
+     "name": "Blunt Mastery",
+     "id": 205
+    },
+    {
+     "name": "Polearm Mastery",
+     "id": 216
+    },
+    {
+     "name": "Polearm Accuracy",
+     "id": 422
+    },
+    {
+     "name": "Master of Combat",
+     "id": 430
+    }
+   ]
+  },
+  "Bounty Hunter": {
+   "3a": "Fortune Seeker",
+   "active": [
+    {
+     "name": "Whirlwind",
+     "id": 36
+    },
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    },
+    {
+     "name": "Spoil",
+     "id": 254
+    },
+    {
+     "name": "Wrath",
+     "id": 320
+    }
+   ],
+   "ultimate": {
+    "name": "Spoil Crush",
+    "id": 348
+   },
+   "buffs": [
+    {
+     "name": "War Frenzy",
+     "id": 424
+    },
+    {
+     "name": "Fake Death",
+     "id": 60
+    },
+    {
+     "name": "Spoil Festival",
+     "id": 302
+    }
+   ],
+   "passives": [
+    {
+     "name": "Blunt Mastery",
+     "id": 205
+    },
+    {
+     "name": "Polearm Mastery",
+     "id": 216
+    },
+    {
+     "name": "Polearm Accuracy",
+     "id": 422
+    },
+    {
+     "name": "Armor Crush",
+     "id": 362
+    }
+   ]
+  },
+  "Temple Knight": {
+   "3a": "Eva's Templar",
+   "active": [
+    {
+     "name": "Holy Aura",
+     "id": 107
+    },
+    {
+     "name": "Elemental Heal",
+     "id": 58
+    },
+    {
+     "name": "Entangle",
+     "id": 102
+    },
+    {
+     "name": "Arrest",
+     "id": 402
+    }
+   ],
+   "ultimate": {
+    "name": "Tribunal",
+    "id": 400
+   },
+   "buffs": [
+    {
+     "name": "Guard Stance",
+     "id": 288
+    },
+    {
+     "name": "Ultimate Defense",
+     "id": 110
+    },
+    {
+     "name": "Holy Armor",
+     "id": 197
+    }
+   ],
+   "passives": [
+    {
+     "name": "Shield Mastery",
+     "id": 153
+    },
+    {
+     "name": "Cubic Mastery",
+     "id": 143
+    },
+    {
+     "name": "Spirit Barrier",
+     "id": 123
+    },
+    {
+     "name": "Touch of Life",
+     "id": 341
+    }
+   ]
+  },
+  "Sword Singer": {
+   "3a": "Sword Muse",
+   "active": [
+    {
+     "name": "Sword Symphony",
+     "id": 98
+    },
+    {
+     "name": "Psycho Symphony",
+     "id": 407
+    },
+    {
+     "name": "Entangle",
+     "id": 102
+    },
+    {
+     "name": "Arrest",
+     "id": 402
+    }
+   ],
+   "ultimate": {
+    "name": "Song of Champion",
+    "id": 364
+   },
+   "buffs": [
+    {
+     "name": "Song of Vitality",
+     "id": 304
+    },
+    {
+     "name": "Song of Hunter",
+     "id": 269
+    },
+    {
+     "name": "Song of Warding",
+     "id": 267
+    }
+   ],
+   "passives": [
+    {
+     "name": "Holy Blade",
+     "id": 196
+    },
+    {
+     "name": "Magic Resistance",
+     "id": 147
+    },
+    {
+     "name": "Focus Mind",
+     "id": 191
+    },
+    {
+     "name": "Battle Force",
+     "id": 426
+    }
+   ]
+  },
+  "Plains Walker": {
+   "3a": "Wind Rider",
+   "active": [
+    {
+     "name": "Backstab",
+     "id": 30
+    },
+    {
+     "name": "Blinding Blow",
+     "id": 321
+    },
+    {
+     "name": "Lure",
+     "id": 51
+    },
+    {
+     "name": "Bleed",
+     "id": 4204
+    }
+   ],
+   "ultimate": {
+    "name": "Deadly Blow",
+    "id": 263
+   },
+   "buffs": [
+    {
+     "name": "Ultimate Evasion",
+     "id": 111
+    },
+    {
+     "name": "Sprint",
+     "id": 230
+    },
+    {
+     "name": "Chameleon Rest",
+     "id": 296
+    }
+   ],
+   "passives": [
+    {
+     "name": "Critical Chance",
+     "id": 137
+    },
+    {
+     "name": "Dagger Mastery",
+     "id": 209
+    },
+    {
+     "name": "Boost Evasion",
+     "id": 198
+    },
+    {
+     "name": "Lethal Blow",
+     "id": 344
+    }
+   ]
+  },
+  "Silver Ranger": {
+   "3a": "Moonlight Sentinel",
+   "active": [
+    {
+     "name": "Double Shot",
+     "id": 19
+    },
+    {
+     "name": "Burst Shot",
+     "id": 24
+    },
+    {
+     "name": "Stunning Shot",
+     "id": 101
+    },
+    {
+     "name": "Rapid Fire",
+     "id": 413
+    }
+   ],
+   "ultimate": {
+    "name": "Lethal Shot",
+    "id": 343
+   },
+   "buffs": [
+    {
+     "name": "Soul of Sagittarius",
+     "id": 303
+    },
+    {
+     "name": "Spirit of Sagittarius",
+     "id": 415
+    },
+    {
+     "name": "Blessing of Sagittarius",
+     "id": 416
+    }
+   ],
+   "passives": [
+    {
+     "name": "Bow Mastery",
+     "id": 208
+    },
+    {
+     "name": "Long Shot",
+     "id": 113
+    },
+    {
+     "name": "Quick Step",
+     "id": 169
+    },
+    {
+     "name": "Hamstring Shot",
+     "id": 354
+    }
+   ]
+  },
+  "Spellsinger": {
+   "3a": "Mystic Muse",
+   "active": [
+    {
+     "name": "Hydro Blast",
+     "id": 1235
+    },
+    {
+     "name": "Ice Dagger",
+     "id": 1237
+    },
+    {
+     "name": "Aura Flare",
+     "id": 1231
+    },
+    {
+     "name": "Solar Flare",
+     "id": 1265
+    }
+   ],
+   "ultimate": {
+    "name": "Blizzard",
+    "id": 1290
+   },
+   "buffs": [
+    {
+     "name": "Freezing Skin",
+     "id": 1238
+    },
+    {
+     "name": "Seed of Water",
+     "id": 1286
+    },
+    {
+     "name": "Clear Mind",
+     "id": 1297
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    },
+    {
+     "name": "Raging Waves",
+     "id": 1421
+    }
+   ]
+  },
+  "Elemental Summoner": {
+   "3a": "Elemental Master",
+   "active": [
+    {
+     "name": "Summon Aqua Cubic",
+     "id": 1280
+    },
+    {
+     "name": "Summon Life Cubic",
+     "id": 67
+    },
+    {
+     "name": "Wind Shackle",
+     "id": 1206
+    },
+    {
+     "name": "Mass Surrender to Water",
+     "id": 1384
+    }
+   ],
+   "ultimate": {
+    "name": "Summon Unicorn Seraphim",
+    "id": 1332
+   },
+   "buffs": [
+    {
+     "name": "Servitor Haste",
+     "id": 1141
+    },
+    {
+     "name": "Servitor Empowerment",
+     "id": 1299
+    },
+    {
+     "name": "Servitor Blessing",
+     "id": 1301
+    }
+   ],
+   "passives": [
+    {
+     "name": "Cubic Mastery",
+     "id": 143
+    },
+    {
+     "name": "Bright Servitor",
+     "id": 1145
+    },
+    {
+     "name": "Servitor Magic Shield",
+     "id": 1139
+    },
+    {
+     "name": "Final Servitor",
+     "id": 1349
+    }
+   ]
+  },
+  "Elven Elder": {
+   "3a": "Eva's Saint",
+   "active": [
+    {
+     "name": "Greater Heal",
+     "id": 1217
+    },
+    {
+     "name": "Might of Heaven",
+     "id": 1028
+    },
+    {
+     "name": "Wind Shackle",
+     "id": 1206
+    },
+    {
+     "name": "Resurrection",
+     "id": 1016
+    }
+   ],
+   "ultimate": {
+    "name": "Trance",
+    "id": 1394
+   },
+   "buffs": [
+    {
+     "name": "Serenade of Eva",
+     "id": 1273
+    },
+    {
+     "name": "Kiss of Eva",
+     "id": 1073
+    },
+    {
+     "name": "Regeneration",
+     "id": 1044
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Mana Recovery",
+     "id": 229
+    },
+    {
+     "name": "Divine Lore",
+     "id": 436
+    },
+    {
+     "name": "Advanced Block",
+     "id": 1304
+    },
+    {
+     "name": "Mass Recharge",
+     "id": 1428
+    }
+   ]
+  },
+  "Destroyer": {
+   "3a": "Titan",
+   "active": [
+    {
+     "name": "Whirlwind",
+     "id": 36
+    },
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    },
+    {
+     "name": "Crush of Doom",
+     "id": 315
+    },
+    {
+     "name": "Wrath",
+     "id": 320
+    }
+   ],
+   "ultimate": {
+    "name": "Infernal Form",
+    "id": 423
+   },
+   "buffs": [
+    {
+     "name": "Rage",
+     "id": 94
+    },
+    {
+     "name": "Frenzy",
+     "id": 176
+    },
+    {
+     "name": "Guts",
+     "id": 139
+    }
+   ],
+   "passives": [
+    {
+     "name": "Two-handed Weapon Mastery",
+     "id": 293
+    },
+    {
+     "name": "Fatal Strike",
+     "id": 190
+    },
+    {
+     "name": "Vicious Stance",
+     "id": 312
+    },
+    {
+     "name": "Armor Crush",
+     "id": 362
+    }
+   ]
+  },
+  "Tyrant": {
+   "3a": "Grand Khavatari",
+   "active": [
+    {
+     "name": "Force Burst",
+     "id": 17
+    },
+    {
+     "name": "Force Storm",
+     "id": 35
+    },
+    {
+     "name": "Force Blaster",
+     "id": 54
+    },
+    {
+     "name": "Punch of Doom",
+     "id": 81
+    }
+   ],
+   "ultimate": {
+    "name": "Hurricane Assault",
+    "id": 284
+   },
+   "buffs": [
+    {
+     "name": "Burning Fist",
+     "id": 280
+    },
+    {
+     "name": "Fist Fury",
+     "id": 222
+    },
+    {
+     "name": "Ogre Spirit Totem",
+     "id": 109
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fist Mastery",
+     "id": 210
+    },
+    {
+     "name": "Boost Attack Speed",
+     "id": 168
+    },
+    {
+     "name": "Raging Force",
+     "id": 346
+    },
+    {
+     "name": "Force Barrier",
+     "id": 443
+    }
+   ]
+  },
+  "Prophet": {
+   "3a": "Hierophant",
+   "active": [
+    {
+     "name": "Death Whisper",
+     "id": 1242
+    },
+    {
+     "name": "Word of Fear",
+     "id": 1272
+    },
+    {
+     "name": "Greater Might",
+     "id": 1388
+    },
+    {
+     "name": "Greater Shield",
+     "id": 1389
+    }
+   ],
+   "ultimate": {
+    "name": "Berserker Spirit",
+    "id": 1062
+   },
+   "buffs": [
+    {
+     "name": "Haste",
+     "id": 1086
+    },
+    {
+     "name": "Acumen",
+     "id": 1085
+    },
+    {
+     "name": "Might",
+     "id": 1068
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Mana Recovery",
+     "id": 229
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Mental Shield",
+     "id": 1035
+    },
+    {
+     "name": "Mystic Immunity",
+     "id": 1411
+    }
+   ]
   }
  }
 }
