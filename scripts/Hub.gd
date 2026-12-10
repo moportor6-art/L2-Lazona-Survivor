@@ -46,6 +46,12 @@ func _ready() -> void:
 	ob.add_theme_font_size_override("font_size", 22)
 	ob.pressed.connect(func(): add_child(preload("res://scripts/OptionsPanel.gd").new()))
 	box.add_child(ob)
+	var cr := Button.new()
+	cr.text = "Créditos"
+	cr.custom_minimum_size = Vector2(0, 48)
+	cr.add_theme_font_size_override("font_size", 20)
+	cr.pressed.connect(_show_credits)
+	box.add_child(cr)
 	var note := Label.new()
 	note.text = "Controles: WASD / joystick tactil (mitad izquierda). Ataque automatico.\nSalir de la mision: boton Salir (lanza el Scroll of Escape)."
 	note.add_theme_font_size_override("font_size", 20)
@@ -114,3 +120,22 @@ func _on_upd_pressed() -> void:
 	else:
 		_upd_btn.disabled = true
 		_updater.apply(_upd_info)
+
+func _show_credits() -> void:
+	var ov := ColorRect.new()
+	ov.color = Color(0, 0, 0, 0.85)
+	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(ov)
+	var l := Label.new()
+	l.text = "L2 LA ZONA SURVIVOR\n\nProyecto de aficionados, gratuito, sin donaciones ni fines de lucro.\nLineage 2 es propiedad de NCSoft; recursos usados con su autorización.\nHecho con Godot 4.3.\nHerramientas abiertas: UE Viewer, acmi/L2crypt, aCis (datos).\n\nToca para cerrar."
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 26)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.offset_left = 140
+	l.offset_right = -140
+	ov.add_child(l)
+	ov.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton or ev is InputEventScreenTouch:
+			ov.queue_free())

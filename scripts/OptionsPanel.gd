@@ -35,6 +35,9 @@ func _ready() -> void:
 	_check(v, "Números de daño", "dmg_numbers")
 	_choice(v, "Tamaño del HUD", "hud_scale", [[0.8, "80%"], [1.0, "100%"], [1.25, "125%"], [1.5, "150%"]])
 	_check(v, "Minimapa", "minimap")
+	_check(v, "Vibración", "vibration")
+	_check(v, "Reducir movimiento (sin destellos de tajo)", "reduce_motion")
+	_choice(v, "Modo daltónico", "colorblind", [[0, "No"], [1, "Protan"], [2, "Deután"], [3, "Tritan"]])
 	_check(v, "Prueba de rendimiento (300 enemigos)", "stress")
 	var b := Button.new()
 	b.text = "Cerrar"

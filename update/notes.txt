@@ -1,1 +1,1 @@
-Minimapa, registro de combate, marcos de ventana, tamaño del HUD ajustable y prueba de rendimiento con 300 enemigos (Opciones).
+Nuevo skill Golpe aturdidor (aturde en área), dagas escalonadas, sonido propio por skill, vibración, modo daltónico, reducir movimiento y créditos.

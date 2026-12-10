@@ -54,6 +54,9 @@ var regen := 0.0
 var w_strike := 1
 var w_blade := 1
 var w_aura := 0
+var w_stun := 0
+var cd_stun := 3.0
+var cb_rect: ColorRect
 var mp := 80.0
 var max_mp := 80.0
 var mp_regen := 7.0
@@ -93,6 +96,10 @@ func _ready() -> void:
 	mission = JSON.parse_string(FileAccess.get_file_as_string(mission_path))
 	if OS.has_environment("L2_MENU"):   # solo pruebas: abre el menú de mejoras
 		get_tree().create_timer(2.0).timeout.connect(_level_up_menu)
+	if OS.has_environment("L2_STUN"):
+		w_stun = 2
+	if OS.has_environment("L2_CB"):
+		Opts_.set_opt("colorblind", int(OS.get_environment("L2_CB")))
 	_build_world()
 	_build_hud()
 	_apply_cam(int(Opts_.get_opt("cam_preset")), false)
@@ -141,6 +148,10 @@ func _build_world() -> void:
 	add_child(pmi)
 
 func _build_hud() -> void:
+	var cbl := CanvasLayer.new()
+	cbl.layer = 0
+	add_child(cbl)
+	_build_colorblind(cbl)
 	hud = CanvasLayer.new()
 	add_child(hud)
 	var root := Control.new()
@@ -221,7 +232,7 @@ var skill_slots: Array = []
 
 func _build_skillbar(root: Control) -> void:
 	# Barra de skills con iconos originales (Power Strike, Mortal Blow, Aura of Hate) y espera visible.
-	var defs := [["skill0003", "w_strike"], ["skill0016", "w_blade"], ["skill0018", "w_aura"]]
+	var defs := [["skill0003", "w_strike"], ["skill0016", "w_blade"], ["skill0018", "w_aura"], ["skill0100", "w_stun"]]
 	for i in defs.size():
 		var slot := Control.new()
 		slot.position = Vector2(540 + i * 64, 640)
@@ -255,7 +266,7 @@ func _build_skillbar(root: Control) -> void:
 		skill_slots.append({"icon": ic, "cd": cd, "lv": lv, "var": defs[i][1]})
 
 func _update_skillbar() -> void:
-	var cds := {"w_strike": [cd_strike, 1.3 * cd_mult], "w_blade": [cd_blade, 0.55 * cd_mult], "w_aura": [cd_aura, 0.5]}
+	var cds := {"w_strike": [cd_strike, 1.3 * cd_mult], "w_blade": [cd_blade, 0.55 * cd_mult], "w_aura": [cd_aura, 0.5], "w_stun": [cd_stun, 6.0 * cd_mult]}
 	for s in skill_slots:
 		var lvl: int = int(get(s["var"]))
 		(s["icon"] as TextureRect).modulate = Color(1, 1, 1, 1) if lvl > 0 else Color(0.35, 0.35, 0.35, 1)
@@ -435,6 +446,7 @@ func _weapons(dt: float) -> void:
 	cd_strike -= dt
 	cd_blade -= dt
 	cd_aura -= dt
+	cd_stun -= dt
 	if w_strike > 0 and cd_strike <= 0.0 and mp >= 6.0:
 		mp -= 6.0
 		cd_strike = 1.3 * cd_mult
@@ -456,15 +468,40 @@ func _weapons(dt: float) -> void:
 		var ang := player_dir_angle
 		if tg != Vector3.INF:
 			ang = atan2(tg.x - player_pos.x, tg.z - player_pos.z)
-		_slash(player_pos, ang, r, Color(1.0, 0.85, 0.45, 0.9))
+		Engine.get_meta("sfx").play_any(["sword_small_1", "sword_small_2", "sword_small_3"], 0.06)
+		if not Opts_.get_opt("reduce_motion"):
+			_slash(player_pos, ang, r, Color(1.0, 0.85, 0.45, 0.9))
+	if w_stun > 0 and cd_stun <= 0.0 and mp >= 10.0:
+		mp -= 10.0
+		cd_stun = 6.0 * cd_mult
+		var rs := (3.4 + 0.3 * w_stun) * area_mult
+		for e in enemies:
+			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= rs:
+				_hurt(e, (14.0 + 6.0 * w_stun) * dmg_mult * bdmg)
+				e["stun"] = 1.2 + 0.2 * w_stun
+		if not boss.is_empty() and boss["dead"] < 0.0 and boss["pos"].distance_to(player_pos) <= rs + 1.2:
+			_hurt(boss, (14.0 + 6.0 * w_stun) * dmg_mult * bdmg)
+		_ring(player_pos, rs, Color(1.0, 0.55, 0.15, 0.45))
+		Engine.get_meta("sfx").play("quest_itemget", 0.6)
+		_log("Golpe aturdidor: enemigos aturdidos")
 	if w_blade > 0 and cd_blade <= 0.0 and mp >= 2.0:
 		cd_blade = 0.55 * cd_mult
 		var tgt := _nearest()
 		if tgt != Vector3.INF:
 			mp -= 2.0
 			for i in range(w_blade):
-				var dir := (tgt - player_pos).normalized().rotated(Vector3.UP, (i - (w_blade - 1) * 0.5) * 0.18)
-				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 14.0, "life": 1.4, "dmg": 11.0 * dmg_mult * bdmg})
+				var spread := (i - (w_blade - 1) * 0.5) * 0.18
+				var fire := func():
+					var t2 := _nearest()
+					if t2 == Vector3.INF:
+						t2 = tgt
+					var dir := (t2 - player_pos).normalized().rotated(Vector3.UP, spread)
+					projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 14.0, "life": 1.4, "dmg": 11.0 * dmg_mult * bdmg})
+					Engine.get_meta("sfx").play_any(["dagger_1", "dagger_2", "dagger_3"], 0.05)
+				if i == 0:
+					fire.call()
+				else:
+					get_tree().create_timer(0.09 * i).timeout.connect(fire)
 	if w_aura > 0 and cd_aura <= 0.0:
 		cd_aura = 0.5
 		var r2 := (1.8 + 0.3 * w_aura) * area_mult
@@ -532,6 +569,8 @@ func _gain(n: int) -> void:
 		level += 1
 		_add_buff("furia", "Furia", "skill0028", 12.0)
 		_log("¡Nivel %d! Furia +30%% daño" % level)
+		if Opts_.get_opt("vibration"):
+			Input.vibrate_handheld(90)
 		hp = minf(max_hp, hp + max_hp * 0.2)
 		Engine.get_meta("sfx").play("quest_fanfare_easy", 0.5)
 		_level_up_menu()
@@ -640,6 +679,10 @@ func _enemies(dt: float) -> void:
 		var dist := to.length()
 		var dirv := to / maxf(dist, 0.001)
 		var def: Dictionary = e["def"]
+		if e.get("stun", 0.0) > 0.0:
+			e["stun"] -= dt
+			alive.append(e)
+			continue
 		if dist > 0.7:
 			e["pos"] += dirv * def["speed"] * dt
 			e["dir"] = SpriteSet.dir_index(dirv.x, dirv.z)
@@ -689,6 +732,8 @@ func _damage_player(d: float) -> void:
 		return
 	hurt_cd = 0.25
 	cp_idle = 0.0
+	if Opts_.get_opt("vibration"):
+		Input.vibrate_handheld(40)
 	if cp > 0.0:
 		var ab := minf(cp, d)
 		cp -= ab
@@ -705,6 +750,7 @@ func _level_up_menu() -> void:
 	var pool := [
 		{"i": "skill0003", "t": "Golpe poderoso +1 (daño y radio)", "f": func(): w_strike += 1},
 		{"i": "skill0016", "t": "Daga arrojadiza +1 (más proyectiles)", "f": func(): w_blade += 1},
+		{"i": "skill0100", "t": "Golpe aturdidor +1 (aturde en área)", "f": func(): w_stun += 1},
 		{"i": "skill0018", "t": "Aura de fuego +1", "f": func(): w_aura += 1},
 		{"i": "skill0028", "t": "Daño +20%", "f": func(): dmg_mult += 0.2},
 		{"i": "skill0036", "t": "Área +15%", "f": func(): area_mult += 0.15},
@@ -896,11 +942,42 @@ func _update_target() -> void:
 	var nm: String = str(best["def"].get("name", best["type"])).capitalize()
 	lbl_tgt.text = "%s   Nv %d" % [nm, int(best["def"].get("level", 1))]
 
+const CB_SHADER := """
+shader_type canvas_item;
+uniform sampler2D scr : hint_screen_texture, filter_nearest;
+uniform int mode = 0;
+void fragment() {
+	vec3 c = texture(scr, SCREEN_UV).rgb;
+	vec3 s = c;
+	if (mode == 1) { s = vec3(dot(c, vec3(0.152286, 1.052583, -0.204868)), dot(c, vec3(0.114503, 0.786281, 0.099216)), dot(c, vec3(-0.003882, -0.048116, 1.051998))); }
+	else if (mode == 2) { s = vec3(dot(c, vec3(0.367322, 0.860646, -0.227968)), dot(c, vec3(0.280085, 0.672501, 0.047413)), dot(c, vec3(-0.011820, 0.042940, 0.968881))); }
+	else if (mode == 3) { s = vec3(dot(c, vec3(1.255528, -0.076749, -0.178779)), dot(c, vec3(-0.078411, 0.930809, 0.147602)), dot(c, vec3(0.004733, 0.691367, 0.303900))); }
+	vec3 e = c - s;
+	vec3 o = c + vec3(0.0, e.r * 0.7 + e.g, e.r * 0.7 + e.b);
+	if (mode == 3) { o = c + vec3(e.b * 0.7 + e.r, e.b * 0.7 + e.g, 0.0); }
+	COLOR = vec4(clamp(o, 0.0, 1.0), 1.0);
+}
+"""
 var mm: Control
 var log_lbl: Label
 var log_lines: Array = []
 var stress_done := false
 var stress_samples: Array = []
+
+func _build_colorblind(layer: CanvasLayer) -> void:
+	var mode := int(Opts_.get_opt("colorblind"))
+	if mode == 0:
+		return
+	cb_rect = ColorRect.new()
+	cb_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cb_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = CB_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("mode", mode)
+	cb_rect.material = m
+	layer.add_child(cb_rect)
 
 func _frame(parent: Control, pos: Vector2, sz: Vector2) -> PanelContainer:
 	var pc := PanelContainer.new()

@@ -169,3 +169,5 @@ Los skills curados por clase salen de los oficiales de Interlude (datos de aCis:
 - 0.5: hecho maná (MP) con costo por skill, CP como escudo, buffs con icono y temporizador (Furia, Viento veloz), mejoras de maná/CP. Falta: marcos de ventana L2 y escala de HUD.
 
 - 0.5 (hecho): minimapa, registro de combate, marcos de ventana, tamaño del HUD, prueba de rendimiento 300 enemigos (Opciones). 0.5 casi cerrada; falta animacion/sonido propio por skill.
+
+- 0.5.1 (hecho): vibracion, modo daltonico (protan/deutan/tritan), reducir movimiento, creditos. 0.4: sonido propio por skill, dagas escalonadas, 4.o skill Golpe aturdidor (Stun Attack).
