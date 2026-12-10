@@ -129,7 +129,7 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 | Carpeta `system` del cliente de La Zona | 1.0 | Al llegar a la 1.0 |
 
 ## Problemas técnicos conocidos
-- ✅ Los `.dat` del cliente ya se descifran (herramienta `tools/l2dat.py`, clave del proyecto abierto acmi/L2crypt). Falta interpretar sus tablas (nombres, descripciones, modelos e iconos por ítem, skill y NPC).
+- ✅ Los `.dat` del cliente ya se descifran (herramienta `tools/l2dat.py`, clave del proyecto abierto acmi/L2crypt). Ya enlazados los modelos y texturas de los 6.519 NPCs y de 543 armas (`data/gen/models_link.json`); iconos de skills por número y de ítems por nombre. Falta: orientación del arma en la mano.
 - 163 modelos de Giran de otros paquetes aún sin extraer (0.6).
 - El arma en la mano necesita encontrar cómo el cliente orienta y sujeta cada arma (0.4 a 0.8).
 
