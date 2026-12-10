@@ -1,1 +1,1 @@
-Barra de objetivo con nombre, nivel y vida del enemigo más cercano.
+Combate con ritmo propio: Golpe poderoso lento y pesado con empuje, Daga rápida y ligera, Aura constante.

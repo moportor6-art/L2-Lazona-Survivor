@@ -55,7 +55,7 @@ var w_strike := 1
 var w_blade := 1
 var w_aura := 0
 var cd_strike := 0.0
-var cd_blade := 0.0
+var cd_blade := 0.35
 var cd_aura := 0.0
 var hurt_cd := 0.0
 var enemies: Array = []
@@ -231,7 +231,7 @@ func _build_skillbar(root: Control) -> void:
 		skill_slots.append({"icon": ic, "cd": cd, "lv": lv, "var": defs[i][1]})
 
 func _update_skillbar() -> void:
-	var cds := {"w_strike": [cd_strike, 0.8 * cd_mult], "w_blade": [cd_blade, 0.8 * cd_mult], "w_aura": [cd_aura, 0.5]}
+	var cds := {"w_strike": [cd_strike, 1.3 * cd_mult], "w_blade": [cd_blade, 0.55 * cd_mult], "w_aura": [cd_aura, 0.5]}
 	for s in skill_slots:
 		var lvl: int = int(get(s["var"]))
 		(s["icon"] as TextureRect).modulate = Color(1, 1, 1, 1) if lvl > 0 else Color(0.35, 0.35, 0.35, 1)
@@ -408,13 +408,16 @@ func _weapons(dt: float) -> void:
 	cd_blade -= dt
 	cd_aura -= dt
 	if w_strike > 0 and cd_strike <= 0.0:
-		cd_strike = 0.8 * cd_mult
+		cd_strike = 1.3 * cd_mult
 		var r := (2.2 + 0.25 * w_strike) * area_mult
-		var d := (18.0 + 6.0 * w_strike) * dmg_mult
+		var d := (28.0 + 9.0 * w_strike) * dmg_mult
 		var hit := false
 		for e in enemies:
 			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r:
 				_hurt(e, d)
+				var kb: Vector3 = (e["pos"] - player_pos)
+				kb.y = 0.0
+				e["pos"] += kb.normalized() * 0.9
 				hit = true
 		if not boss.is_empty() and boss["dead"] < 0.0 and boss["pos"].distance_to(player_pos) <= r + 1.2:
 			_hurt(boss, d)
@@ -426,18 +429,18 @@ func _weapons(dt: float) -> void:
 			ang = atan2(tg.x - player_pos.x, tg.z - player_pos.z)
 		_slash(player_pos, ang, r, Color(1.0, 0.85, 0.45, 0.9))
 	if w_blade > 0 and cd_blade <= 0.0:
-		cd_blade = 0.8 * cd_mult
+		cd_blade = 0.55 * cd_mult
 		var tgt := _nearest()
 		if tgt != Vector3.INF:
 			for i in range(w_blade):
 				var dir := (tgt - player_pos).normalized().rotated(Vector3.UP, (i - (w_blade - 1) * 0.5) * 0.18)
-				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 11.0, "life": 1.6, "dmg": 14.0 * dmg_mult})
+				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 14.0, "life": 1.4, "dmg": 11.0 * dmg_mult})
 	if w_aura > 0 and cd_aura <= 0.0:
 		cd_aura = 0.5
 		var r2 := (1.8 + 0.3 * w_aura) * area_mult
 		for e in enemies:
 			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r2:
-				_hurt(e, 6.0 * w_aura * dmg_mult)
+				_hurt(e, 4.0 * w_aura * dmg_mult)
 		_ring(player_pos, r2, Color(0.4, 0.6, 1.0, 0.3))
 
 func _nearest() -> Vector3:
