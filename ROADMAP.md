@@ -55,6 +55,7 @@ Las reglas completas del juego están en `DISENO.md`.
 ### 0.5 · Interfaz de Lineage 2 🔧
 - ✅ Barras de vida y experiencia con las texturas originales (`ps_hpbar`, `ps_expbar`).
 - ✅ Botones originales en Giran, Opciones y controles; barra de skills con iconos reales y espera visible.
+- ✅ Menú de mejoras al subir de nivel con iconos de skills y botones originales; insignia de nivel; nombre y nivel del jefe sobre su barra
 - ❌ Marcos de ventana originales (opciones, diálogos, confirmaciones)
 - ❌ Barras de MP y CP, nivel en el marco, barra de objetivo con nombre y nivel
 - ❌ Buffs con icono y temporizador

@@ -19,6 +19,8 @@ var bar_xp: TextureProgressBar
 var bar_boss: TextureProgressBar
 var overlay: Control
 var lbl_hp: Label
+var lbl_lv: Label
+var lbl_boss: Label
 var joy_base := Vector2.ZERO
 var joy_vec := Vector2.ZERO
 var joy_id := -1
@@ -73,6 +75,8 @@ var cam_pitch := 50.0
 
 func _ready() -> void:
 	mission = JSON.parse_string(FileAccess.get_file_as_string(mission_path))
+	if OS.has_environment("L2_MENU"):   # solo pruebas: abre el menú de mejoras
+		get_tree().create_timer(2.0).timeout.connect(_level_up_menu)
 	_build_world()
 	_build_hud()
 	_apply_cam(int(Opts_.get_opt("cam_preset")), false)
@@ -131,6 +135,19 @@ func _build_hud() -> void:
 	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), "hp")
 	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), "exp")
 	lbl_hp = _label(root, Vector2(28, 14), 18)
+	var badge := TextureRect.new()
+	badge.texture = load("res://assets/ui/ps_levelback.png")
+	badge.position = Vector2(388, 14)
+	badge.size = Vector2(48, 48)
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_SCALE
+	root.add_child(badge)
+	lbl_lv = _label(root, Vector2(388, 24), 22)
+	lbl_lv.size = Vector2(48, 28)
+	lbl_lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_boss = _label(root, Vector2(340, 632), 22)
+	lbl_boss.size = Vector2(600, 28)
+	lbl_boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_time = _label(root, Vector2(560, 10), 34)
 	lbl_info = _label(root, Vector2(20, 68), 20)
 	lbl_msg = _label(root, Vector2(380, 300), 30)
@@ -153,6 +170,7 @@ func _build_hud() -> void:
 	overlay = Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.visible = false
+	overlay.theme = preload("res://scripts/L2Theme.gd").make()
 	hud.add_child(overlay)
 
 func _bar(parent: Control, pos: Vector2, sz: Vector2, kind: String) -> TextureProgressBar:
@@ -633,15 +651,15 @@ func _damage_player(d: float) -> void:
 func _level_up_menu() -> void:
 	paused_ui = true
 	var pool := [
-		{"t": "Golpe poderoso +1 (daño y radio)", "f": func(): w_strike += 1},
-		{"t": "Daga arrojadiza +1 (más proyectiles)", "f": func(): w_blade += 1},
-		{"t": "Aura de fuego +1", "f": func(): w_aura += 1},
-		{"t": "Daño +20%", "f": func(): dmg_mult += 0.2},
-		{"t": "Área +15%", "f": func(): area_mult += 0.15},
-		{"t": "Velocidad de ataque +12%", "f": func(): cd_mult *= 0.88},
-		{"t": "Velocidad de movimiento +10%", "f": func(): speed *= 1.1},
-		{"t": "HP máximo +25", "f": func(): max_hp += 25.0; hp += 25.0},
-		{"t": "Regeneración +1 HP/s", "f": func(): regen += 1.0}
+		{"i": "skill0003", "t": "Golpe poderoso +1 (daño y radio)", "f": func(): w_strike += 1},
+		{"i": "skill0016", "t": "Daga arrojadiza +1 (más proyectiles)", "f": func(): w_blade += 1},
+		{"i": "skill0018", "t": "Aura de fuego +1", "f": func(): w_aura += 1},
+		{"i": "skill0028", "t": "Daño +20%", "f": func(): dmg_mult += 0.2},
+		{"i": "skill0036", "t": "Área +15%", "f": func(): area_mult += 0.15},
+		{"i": "skill0094", "t": "Velocidad de ataque +12%", "f": func(): cd_mult *= 0.88},
+		{"i": "skill0056", "t": "Velocidad de movimiento +10%", "f": func(): speed *= 1.1},
+		{"i": "skill0150", "t": "HP máximo +25", "f": func(): max_hp += 25.0; hp += 25.0},
+		{"i": "skill0021", "t": "Regeneración +1 HP/s", "f": func(): regen += 1.0}
 	]
 	pool.shuffle()
 	for c in overlay.get_children():
@@ -658,6 +676,11 @@ func _level_up_menu() -> void:
 	for i in range(3):
 		var b := Button.new()
 		b.text = pool[i]["t"]
+		b.icon = load("res://assets/ui/icons/%s.png" % pool[i]["i"])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 64)
+		b.add_theme_constant_override("h_separation", 18)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.position = Vector2(340, 220 + i * 110)
 		b.size = Vector2(600, 90)
 		b.add_theme_font_size_override("font_size", 26)
@@ -798,6 +821,7 @@ func _draw_all(dt: float) -> void:
 	effects = keep
 
 func _update_hud() -> void:
+	lbl_lv.text = str(level)
 	_update_skillbar()
 	var rem := maxf(0.0, mission["duration"] - t_run)
 	lbl_time.text = "%d:%02d" % [int(t_run) / 60, int(t_run) % 60]
@@ -811,6 +835,7 @@ func _update_hud() -> void:
 		lbl_info.text += "   FPS %d" % Engine.get_frames_per_second()
 	if not boss.is_empty():
 		bar_boss.visible = true
+		lbl_boss.text = "%s   Nv %d" % [mission["boss"].get("name", "Jefe"), int(mission["boss"].get("level", 40))]
 		bar_boss.max_value = boss["max"]
 		bar_boss.value = maxf(0.0, boss["hp"])
 	if cast_t >= 0.0:
