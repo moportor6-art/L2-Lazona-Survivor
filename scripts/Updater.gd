@@ -16,6 +16,7 @@ const REPO := "moportor6-art/L2-Lazona-Survivor"
 const BASE_DEFAULT := "https://github.com/%s/releases/download/ultima/" % REPO
 const RELEASES := "https://github.com/%s/releases/tag/ultima" % REPO
 const DIR := "user://updates"
+const OPTIONAL := ["giran.pck"]
 
 var remote: Dictionary = {}
 var busy := false
@@ -67,14 +68,20 @@ func check() -> Dictionary:
 		return {}
 	remote = m
 	var loc := local_info()
-	if int(m.get("build", 0)) <= int(loc.get("build", 0)):
-		return {}
+	var newer := int(m.get("build", 0)) > int(loc.get("build", 0))
 	var info := {"version": m.get("version", "?"), "notes": m.get("notes", []), "needs_apk": int(m.get("native", 1)) > int(Engine.get_meta("native", 1)), "size": 0, "packs": []}
 	var st := _state()
 	for p in m.get("packs", []):
-		if st["hashes"].get(p["name"], "") != p["sha256"] or not (st["packs"] as Array).has(p["name"]):
+		var installed: bool = (st["packs"] as Array).has(p["name"])
+		# Paquetes opcionales (ej. Giran 3D): se ofrecen aunque la APK ya esté en la última versión.
+		var wanted: bool = (newer and (st["hashes"].get(p["name"], "") != p["sha256"] or not installed)) or (OPTIONAL.has(p["name"]) and not installed)
+		if wanted:
 			info["packs"].append(p)
 			info["size"] += int(p["size"])
+	if info["packs"].is_empty():
+		return {}
+	if not newer:
+		info["notes"] = ["Giran en 3D (descarga opcional de %.0f MB)." % (float(info["size"]) / 1048576.0)]
 	available.emit(info)
 	return info
 
@@ -124,7 +131,8 @@ func apply(info: Dictionary) -> void:
 		st["hashes"][name] = p["sha256"]
 		done += 1
 	st["version"] = remote.get("version", "")
-	st["build"] = remote.get("build", 0)
+	# Boot.gd (en la APK) solo carga paquetes si state.build > build de la APK.
+	st["build"] = maxi(int(remote.get("build", 0)), int(Engine.get_meta("apk_build", 0)) + 1)
 	st["native"] = int(remote.get("native", 1))
 	var f := FileAccess.open(DIR + "/state.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(st))
