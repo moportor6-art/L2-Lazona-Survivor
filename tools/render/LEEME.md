@@ -5,3 +5,6 @@
 Nota: el alfa de las texturas de ropa es mapa especular, no transparencia (solo el pelo y la cara usan alfa).
 
 4. `python3 l2_to_stage.py --renders <out> --scene <escena>/scene.json --out stage --kind chars|monsters --tok <id> --name <nombre> --map nu=<Wait> rn=<Run> a1=<Atk> dt=<Death> --half <h> --cy <c> --height_px <alto>` y luego `python3 D2/tools/d2/pack.py stage assets/d2sd 85 chars,monsters` (atlas WebP + sprite.json para el motor).
+
+## .dat del cliente
+`tools/l2dat.py <entrada.dat> <salida.bin>` descifra los `.dat` (cabecera Lineage2Ver413). Esquema y clave del proyecto abierto https://github.com/acmi/L2crypt (licencia MIT).
