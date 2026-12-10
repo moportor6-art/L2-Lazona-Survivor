@@ -33,6 +33,9 @@ func _ready() -> void:
 	_choice(v, "Límite de FPS", "fps_cap", [[30, "30"], [60, "60"], [90, "90"], [120, "120"], [0, "Sin límite"]])
 	_check(v, "Mostrar FPS", "show_fps")
 	_check(v, "Números de daño", "dmg_numbers")
+	_choice(v, "Tamaño del HUD", "hud_scale", [[0.8, "80%"], [1.0, "100%"], [1.25, "125%"], [1.5, "150%"]])
+	_check(v, "Minimapa", "minimap")
+	_check(v, "Prueba de rendimiento (300 enemigos)", "stress")
 	var b := Button.new()
 	b.text = "Cerrar"
 	b.custom_minimum_size = Vector2(0, 60)

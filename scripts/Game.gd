@@ -148,30 +148,34 @@ func _build_hud() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = preload("res://scripts/L2Theme.gd").make()
 	hud.add_child(root)
-	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), "hp")
-	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), "exp")
-	lbl_hp = _label(root, Vector2(28, 14), 18)
+	var hl := Control.new()
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hl.scale = Vector2.ONE * float(Opts_.get_opt("hud_scale"))
+	root.add_child(hl)
+	bar_hp = _bar(hl, Vector2(20, 16), Vector2(360, 26), "hp")
+	bar_xp = _bar(hl, Vector2(20, 48), Vector2(360, 14), "exp")
+	lbl_hp = _label(hl, Vector2(28, 14), 18)
 	var badge := TextureRect.new()
 	badge.texture = load("res://assets/ui/ps_levelback.png")
 	badge.position = Vector2(388, 14)
 	badge.size = Vector2(48, 48)
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	badge.stretch_mode = TextureRect.STRETCH_SCALE
-	root.add_child(badge)
-	lbl_lv = _label(root, Vector2(388, 24), 22)
+	hl.add_child(badge)
+	lbl_lv = _label(hl, Vector2(388, 24), 22)
 	lbl_lv.size = Vector2(48, 28)
 	lbl_lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_boss = _label(root, Vector2(340, 632), 22)
 	lbl_boss.size = Vector2(600, 28)
 	lbl_boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_time = _label(root, Vector2(560, 10), 34)
-	bar_mp = _bar(root, Vector2(20, 64), Vector2(360, 12), "mp")
-	bar_cp = _bar(root, Vector2(20, 78), Vector2(360, 10), "cp")
-	lbl_info = _label(root, Vector2(20, 90), 20)
+	bar_mp = _bar(hl, Vector2(20, 64), Vector2(360, 12), "mp")
+	bar_cp = _bar(hl, Vector2(20, 78), Vector2(360, 10), "cp")
+	lbl_info = _label(hl, Vector2(20, 90), 20)
 	buff_box = Control.new()
 	buff_box.position = Vector2(20, 124)
 	buff_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(buff_box)
+	hl.add_child(buff_box)
 	lbl_msg = _label(root, Vector2(380, 300), 30)
 	lbl_msg.size = Vector2(520, 60)
 	lbl_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -194,6 +198,7 @@ func _build_hud() -> void:
 		Opts_.set_opt("cam_preset", i)
 		_apply_cam(i, true))
 	_build_skillbar(root)
+	_build_minimap(root)
 	overlay = Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.visible = false
@@ -372,6 +377,7 @@ func _update(dt: float) -> void:
 	hp = minf(max_hp, hp + regen * dt)
 	_spawn(dt)
 	_tick_buffs(dt)
+	_stress_tick(dt)
 	_weapons(dt)
 	_enemies(dt)
 	_projectiles(dt)
@@ -416,6 +422,7 @@ func _add_enemy(type: String, dist: float, around: Vector3 = Vector3.INF) -> voi
 
 func _spawn_boss() -> void:
 	boss_spawned = true
+	_log("¡Aparece %s!" % mission["boss"].get("name", "el jefe"))
 	Engine.get_meta("sfx").music("jefe")
 	var b: Dictionary = mission["boss"]
 	boss = {"type": "queen_ant", "pos": player_pos + Vector3(0, 0, -12), "hp": b["hp"], "max": b["hp"], "dir": 0,
@@ -497,6 +504,7 @@ func _hurt(e: Dictionary, d: float) -> void:
 			kill_streak += 1
 			if kill_streak % 25 == 0:
 				_add_buff("viento", "Viento veloz", "skill0056", 8.0)
+				_log("%d bajas: Viento veloz" % kills)
 			_gain(int(e["def"]["exp"]))
 
 func _dmg_number(pos: Vector3, d: float, big: bool) -> void:
@@ -523,6 +531,7 @@ func _gain(n: int) -> void:
 		xp -= need
 		level += 1
 		_add_buff("furia", "Furia", "skill0028", 12.0)
+		_log("¡Nivel %d! Furia +30%% daño" % level)
 		hp = minf(max_hp, hp + max_hp * 0.2)
 		Engine.get_meta("sfx").play("quest_fanfare_easy", 0.5)
 		_level_up_menu()
@@ -887,6 +896,77 @@ func _update_target() -> void:
 	var nm: String = str(best["def"].get("name", best["type"])).capitalize()
 	lbl_tgt.text = "%s   Nv %d" % [nm, int(best["def"].get("level", 1))]
 
+var mm: Control
+var log_lbl: Label
+var log_lines: Array = []
+var stress_done := false
+var stress_samples: Array = []
+
+func _frame(parent: Control, pos: Vector2, sz: Vector2) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.position = pos
+	pc.custom_minimum_size = sz
+	pc.size = sz
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(pc)
+	return pc
+
+func _build_minimap(root: Control) -> void:
+	if Opts_.get_opt("minimap"):
+		var fr := _frame(root, Vector2(1140, 190), Vector2(124, 124))
+		mm = Control.new()
+		mm.custom_minimum_size = Vector2(100, 100)
+		mm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fr.add_child(mm)
+		mm.draw.connect(_draw_minimap)
+	var lf := _frame(root, Vector2(900, 560), Vector2(360, 100))
+	log_lbl = Label.new()
+	log_lbl.add_theme_font_size_override("font_size", 16)
+	log_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lf.add_child(log_lbl)
+
+func _draw_minimap() -> void:
+	var c := Vector2(50, 50)
+	mm.draw_rect(Rect2(Vector2.ZERO, Vector2(100, 100)), Color(0, 0, 0, 0.45))
+	var sc := 2.2
+	for e in enemies:
+		if e["dead"] < 0.0:
+			var d: Vector3 = e["pos"] - player_pos
+			var q := c + Vector2(d.x, d.z) * sc
+			if q.x > 2 and q.x < 98 and q.y > 2 and q.y < 98:
+				mm.draw_rect(Rect2(q - Vector2(1, 1), Vector2(2, 2)), Color(0.9, 0.25, 0.2))
+	if not boss.is_empty() and boss["dead"] < 0.0:
+		var db: Vector3 = boss["pos"] - player_pos
+		var qb := (c + Vector2(db.x, db.z) * sc).clamp(Vector2(4, 4), Vector2(96, 96))
+		mm.draw_circle(qb, 4.0, Color(1.0, 0.7, 0.1))
+	mm.draw_circle(c, 3.0, Color(0.3, 0.8, 1.0))
+
+func _log(t: String) -> void:
+	log_lines.append(t)
+	if log_lines.size() > 5:
+		log_lines.pop_front()
+	if log_lbl:
+		log_lbl.text = "\n".join(log_lines)
+
+func _stress_tick(dt: float) -> void:
+	if not (Opts_.get_opt("stress") or OS.has_environment("L2_STRESS")):
+		return
+	while enemies.size() < 300:
+		_add_enemy("ant", 12.0 + randf() * 8.0)
+	if t_run > 3.0 and not stress_done:
+		stress_samples.append(Engine.get_frames_per_second())
+	if t_run > 33.0 and not stress_done:
+		stress_done = true
+		var mn := 9999
+		var sm := 0
+		for f in stress_samples:
+			mn = mini(mn, int(f))
+			sm += int(f)
+		var msg := "PRUEBA 300 ENEMIGOS: FPS prom %d, mín %d" % [sm / maxi(1, stress_samples.size()), mn]
+		_log(msg)
+		lbl_msg.text = msg
+
 func _add_buff(id: String, nm: String, icon: String, dur: float) -> void:
 	for b in buffs:
 		if b["id"] == id:
@@ -932,6 +1012,8 @@ func _draw_buffs() -> void:
 		x += 38
 
 func _update_hud() -> void:
+	if mm and tgt_tick % 3 == 0:
+		mm.queue_redraw()
 	_update_target()
 	_draw_buffs()
 	bar_mp.max_value = max_mp

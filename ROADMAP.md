@@ -167,3 +167,5 @@ Los skills curados por clase salen de los oficiales de Interlude (datos de aCis:
 - 0.4 (feedback): cada skill debe tener identidad de golpe (ritmo, peso, empuje, sonido, animación propia) en vez de disparar todo a la vez; primera pasada hecha, falta animación por skill y escalonado.
 
 - 0.5: hecho maná (MP) con costo por skill, CP como escudo, buffs con icono y temporizador (Furia, Viento veloz), mejoras de maná/CP. Falta: marcos de ventana L2 y escala de HUD.
+
+- 0.5 (hecho): minimapa, registro de combate, marcos de ventana, tamaño del HUD, prueba de rendimiento 300 enemigos (Opciones). 0.5 casi cerrada; falta animacion/sonido propio por skill.

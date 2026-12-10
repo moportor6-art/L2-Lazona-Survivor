@@ -1,1 +1,1 @@
-Límite de FPS corregido: 90, 120 y Sin límite ya se respetan (antes la calidad los frenaba en 60).
+Minimapa, registro de combate, marcos de ventana, tamaño del HUD ajustable y prueba de rendimiento con 300 enemigos (Opciones).
