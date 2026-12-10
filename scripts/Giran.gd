@@ -227,6 +227,9 @@ func _get_mesh(key: String) -> Array:
 	if src != null:
 		for i in range(src.get_surface_count()):
 			var mat := src.surface_get_material(i)
+			if mat is BaseMaterial3D:
+				mat = mat.duplicate()
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED   # paredes visibles desde dentro
 			var tgt: ArrayMesh = roof if (mat != null and String(mat.resource_name).to_lower().contains("roof")) else main
 			tgt.add_surface_from_arrays(src.surface_get_primitive_type(i), src.surface_get_arrays(i))
 			tgt.surface_set_material(tgt.get_surface_count() - 1, mat)

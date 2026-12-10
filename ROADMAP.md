@@ -175,3 +175,5 @@ Los skills curados por clase salen de los oficiales de Interlude (datos de aCis:
 - 0.5.1 (hecho): vibracion, modo daltonico (protan/deutan/tritan), reducir movimiento, creditos. 0.4: sonido propio por skill, dagas escalonadas, 4.o skill Golpe aturdidor (Stun Attack).
 
 - 0.6 (ajuste): escala del personaje corregida (más pequeño frente a la ciudad), colisión por paredes reales (se puede entrar a la iglesia y otros edificios con puerta), techos que se ocultan al entrar. Pendiente: que el camino hacia un NPC rodee paredes (hoy va en línea recta).
+
+- 0.6.2 (Giran interiores): materiales de doble cara, 43 puertas abiertas en colision (la pared se ve cerrada pero se puede cruzar), pendiente: huecos visuales de puerta, modelos de NPC, terreno/agua/luces.

@@ -1,1 +1,1 @@
-Giran: personaje a escala, colisión por paredes reales, puedes entrar a la iglesia y a otros edificios (los techos se ocultan), nombres de NPC más chicos y sin encimarse.
+Giran: paredes visibles desde dentro (doble cara), puertas abiertas en las casas (43 entradas) para poder entrar a los interiores, colision ajustada.
