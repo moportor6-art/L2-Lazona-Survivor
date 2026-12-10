@@ -159,3 +159,7 @@ Las reglas completas del juego están en `DISENO.md`.
 - **Contenido propio de servidores privados** (trajes, armas y sistemas propios): fuera del permiso de NCSoft.
 - **Recursos de Lineage 2M y Revolution:** permitidos según NCSoft, pero solo cuando haya archivos legibles o una clave entregada por ellos; no se extraen claves de los juegos.
 - **Más razas, mascotas, transformaciones y asedios:** después de la 1.1.
+
+
+## Nota: skills por clase
+Los skills curados por clase salen de los oficiales de Interlude (datos de aCis: `classes/*.xml`, 2,654 skills) y se eligen por fama/utilidad. Borrador de 12 clases de 3.ª en `data/curated_skills.json` (4 activos, 1 definitivo, 3 buffs, 4 pasivas); se ajusta con el veto del usuario.

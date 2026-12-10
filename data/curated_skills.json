@@ -1,0 +1,677 @@
+{
+ "_nota": "BORRADOR de skills oficiales (Interlude/aCis) por clase de 3a. Iconos: icon.skillNNNN. Pendiente de veto del usuario.",
+ "clases": {
+  "Gladiator": {
+   "active": [
+    {
+     "name": "Triple Slash",
+     "id": 1
+    },
+    {
+     "name": "Sonic Blaster",
+     "id": 6
+    },
+    {
+     "name": "Sonic Storm",
+     "id": 7
+    },
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    }
+   ],
+   "ultimate": {
+    "name": "Triple Sonic Slash",
+    "id": 261
+   },
+   "buffs": [
+    {
+     "name": "War Cry",
+     "id": 78
+    },
+    {
+     "name": "Sonic Focus",
+     "id": 8
+    },
+    {
+     "name": "Lionheart",
+     "id": 287
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fatal Strike",
+     "id": 190
+    },
+    {
+     "name": "Dual Weapon Mastery",
+     "id": 144
+    },
+    {
+     "name": "Vicious Stance",
+     "id": 312
+    },
+    {
+     "name": "Fast HP Recovery",
+     "id": 212
+    }
+   ]
+  },
+  "Warlord": {
+   "active": [
+    {
+     "name": "Thunder Storm",
+     "id": 48
+    },
+    {
+     "name": "Whirlwind",
+     "id": 36
+    },
+    {
+     "name": "Shock Stomp",
+     "id": 452
+    },
+    {
+     "name": "Fell Swoop",
+     "id": 421
+    }
+   ],
+   "ultimate": {
+    "name": "Wrath",
+    "id": 320
+   },
+   "buffs": [
+    {
+     "name": "Battle Roar",
+     "id": 121
+    },
+    {
+     "name": "Thrill Fight",
+     "id": 130
+    },
+    {
+     "name": "Lionheart",
+     "id": 287
+    }
+   ],
+   "passives": [
+    {
+     "name": "Polearm Mastery",
+     "id": 216
+    },
+    {
+     "name": "Focus Attack",
+     "id": 317
+    },
+    {
+     "name": "Vicious Stance",
+     "id": 312
+    },
+    {
+     "name": "Boost HP",
+     "id": 211
+    }
+   ]
+  },
+  "Paladin": {
+   "active": [
+    {
+     "name": "Holy Strike",
+     "id": 49
+    },
+    {
+     "name": "Shield Stun",
+     "id": 92
+    },
+    {
+     "name": "Sacrifice",
+     "id": 69
+    },
+    {
+     "name": "Banish Undead",
+     "id": 405
+    }
+   ],
+   "ultimate": {
+    "name": "Tribunal",
+    "id": 400
+   },
+   "buffs": [
+    {
+     "name": "Holy Armor",
+     "id": 197
+    },
+    {
+     "name": "Ultimate Defense",
+     "id": 110
+    },
+    {
+     "name": "Iron Will",
+     "id": 72
+    }
+   ],
+   "passives": [
+    {
+     "name": "Shield Mastery",
+     "id": 153
+    },
+    {
+     "name": "Heavy Armor Mastery",
+     "id": 231
+    },
+    {
+     "name": "Magic Resistance",
+     "id": 147
+    },
+    {
+     "name": "Deflect Arrow",
+     "id": 112
+    }
+   ]
+  },
+  "Dark Avenger": {
+   "active": [
+    {
+     "name": "Drain Health",
+     "id": 70
+    },
+    {
+     "name": "Hamstring",
+     "id": 127
+    },
+    {
+     "name": "Shield Stun",
+     "id": 92
+    },
+    {
+     "name": "Horror",
+     "id": 65
+    }
+   ],
+   "ultimate": {
+    "name": "Judgment",
+    "id": 401
+   },
+   "buffs": [
+    {
+     "name": "Reflect Damage",
+     "id": 86
+    },
+    {
+     "name": "Ultimate Defense",
+     "id": 110
+    },
+    {
+     "name": "Summon Dark Panther",
+     "id": 283
+    }
+   ],
+   "passives": [
+    {
+     "name": "Shield Mastery",
+     "id": 153
+    },
+    {
+     "name": "Heavy Armor Mastery",
+     "id": 231
+    },
+    {
+     "name": "Life Scavenge",
+     "id": 46
+    },
+    {
+     "name": "Magic Resistance",
+     "id": 147
+    }
+   ]
+  },
+  "Treasure Hunter": {
+   "active": [
+    {
+     "name": "Backstab",
+     "id": 30
+    },
+    {
+     "name": "Bleed",
+     "id": 4204
+    },
+    {
+     "name": "Lure",
+     "id": 51
+    },
+    {
+     "name": "Sand Bomb",
+     "id": 412
+    }
+   ],
+   "ultimate": {
+    "name": "Deadly Blow",
+    "id": 263
+   },
+   "buffs": [
+    {
+     "name": "Dash",
+     "id": 4
+    },
+    {
+     "name": "Ultimate Evasion",
+     "id": 111
+    },
+    {
+     "name": "Critical Chance",
+     "id": 137
+    }
+   ],
+   "passives": [
+    {
+     "name": "Critical Power",
+     "id": 193
+    },
+    {
+     "name": "Boost Attack Speed",
+     "id": 168
+    },
+    {
+     "name": "Dagger Mastery",
+     "id": 209
+    },
+    {
+     "name": "Boost Evasion",
+     "id": 198
+    }
+   ]
+  },
+  "Hawkeye": {
+   "active": [
+    {
+     "name": "Double Shot",
+     "id": 19
+    },
+    {
+     "name": "Burst Shot",
+     "id": 24
+    },
+    {
+     "name": "Stunning Shot",
+     "id": 101
+    },
+    {
+     "name": "Rapid Shot",
+     "id": 99
+    }
+   ],
+   "ultimate": {
+    "name": "Snipe",
+    "id": 313
+   },
+   "buffs": [
+    {
+     "name": "Hawk Eye",
+     "id": 131
+    },
+    {
+     "name": "Soul of Sagittarius",
+     "id": 303
+    },
+    {
+     "name": "Blessing of Sagittarius",
+     "id": 416
+    }
+   ],
+   "passives": [
+    {
+     "name": "Bow Mastery",
+     "id": 208
+    },
+    {
+     "name": "Long Shot",
+     "id": 113
+    },
+    {
+     "name": "Pain of Sagittarius",
+     "id": 417
+    },
+    {
+     "name": "Quick Step",
+     "id": 169
+    }
+   ]
+  },
+  "Sorcerer": {
+   "active": [
+    {
+     "name": "Prominence",
+     "id": 1230
+    },
+    {
+     "name": "Aura Flare",
+     "id": 1231
+    },
+    {
+     "name": "Blazing Circle",
+     "id": 1171
+    },
+    {
+     "name": "Aura Bolt",
+     "id": 1275
+    }
+   ],
+   "ultimate": {
+    "name": "Rain of Fire",
+    "id": 1296
+   },
+   "buffs": [
+    {
+     "name": "Blazing Skin",
+     "id": 1232
+    },
+    {
+     "name": "Concentration",
+     "id": 1078
+    },
+    {
+     "name": "Clear Mind",
+     "id": 1297
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    },
+    {
+     "name": "Higher Mana Gain",
+     "id": 285
+    }
+   ]
+  },
+  "Necromancer": {
+   "active": [
+    {
+     "name": "Death Spike",
+     "id": 1148
+    },
+    {
+     "name": "Vampiric Claw",
+     "id": 1234
+    },
+    {
+     "name": "Corpse Burst",
+     "id": 1155
+    },
+    {
+     "name": "Poisonous Cloud",
+     "id": 1167
+    }
+   ],
+   "ultimate": {
+    "name": "Curse Death Link",
+    "id": 1159
+   },
+   "buffs": [
+    {
+     "name": "Summon Reanimated Man",
+     "id": 1129
+    },
+    {
+     "name": "Summon Corrupted Man",
+     "id": 1154
+    },
+    {
+     "name": "Body To Mind",
+     "id": 1157
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    },
+    {
+     "name": "Higher Mana Gain",
+     "id": 285
+    }
+   ]
+  },
+  "Warlock": {
+   "active": [
+    {
+     "name": "Summon Storm Cubic",
+     "id": 10
+    },
+    {
+     "name": "Summon Binding Cubic",
+     "id": 1279
+    },
+    {
+     "name": "Mass Surrender to Fire",
+     "id": 1383
+    },
+    {
+     "name": "Arcane Distruption",
+     "id": 1386
+    }
+   ],
+   "ultimate": {
+    "name": "Summon Feline Queen",
+    "id": 1331
+   },
+   "buffs": [
+    {
+     "name": "Servitor Haste",
+     "id": 1141
+    },
+    {
+     "name": "Servitor Empowerment",
+     "id": 1299
+    },
+    {
+     "name": "Servitor Blessing",
+     "id": 1301
+    }
+   ],
+   "passives": [
+    {
+     "name": "Cubic Mastery",
+     "id": 143
+    },
+    {
+     "name": "Fast Servitor",
+     "id": 1144
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    }
+   ]
+  },
+  "Bishop": {
+   "active": [
+    {
+     "name": "Might of Heaven",
+     "id": 1028
+    },
+    {
+     "name": "Greater Heal",
+     "id": 1217
+    },
+    {
+     "name": "Greater Group Heal",
+     "id": 1219
+    },
+    {
+     "name": "Repose",
+     "id": 1034
+    }
+   ],
+   "ultimate": {
+    "name": "Benediction",
+    "id": 1271
+   },
+   "buffs": [
+    {
+     "name": "Prayer",
+     "id": 5148
+    },
+    {
+     "name": "Body Of Avatar",
+     "id": 1311
+    },
+    {
+     "name": "Vitalize",
+     "id": 1020
+    }
+   ],
+   "passives": [
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    },
+    {
+     "name": "Anti Magic",
+     "id": 146
+    },
+    {
+     "name": "Fast Mana Recovery",
+     "id": 229
+    }
+   ]
+  },
+  "Warcryer": {
+   "active": [
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    },
+    {
+     "name": "Soul Cry",
+     "id": 1001
+    },
+    {
+     "name": "Freezing Flame",
+     "id": 1244
+    },
+    {
+     "name": "Madness",
+     "id": 1105
+    }
+   ],
+   "ultimate": {
+    "name": "Chant of Fury",
+    "id": 1251
+   },
+   "buffs": [
+    {
+     "name": "Chant of Battle",
+     "id": 1007
+    },
+    {
+     "name": "Chant of Shielding",
+     "id": 1009
+    },
+    {
+     "name": "Chant of Life",
+     "id": 1229
+    }
+   ],
+   "passives": [
+    {
+     "name": "Weapon Mastery",
+     "id": 249
+    },
+    {
+     "name": "Boost HP",
+     "id": 211
+    },
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    }
+   ]
+  },
+  "Overlord": {
+   "active": [
+    {
+     "name": "Hammer Crush",
+     "id": 260
+    },
+    {
+     "name": "Soul Cry",
+     "id": 1001
+    },
+    {
+     "name": "Seal of Flame",
+     "id": 1108
+    },
+    {
+     "name": "Seal of Slow",
+     "id": 1099
+    }
+   ],
+   "ultimate": {
+    "name": "Seal of Chaos",
+    "id": 1096
+   },
+   "buffs": [
+    {
+     "name": "Blessings of Pa'agrio",
+     "id": 1005
+    },
+    {
+     "name": "The Glory of Pa'agrio",
+     "id": 1008
+    },
+    {
+     "name": "The Wisdom of Pa'agrio",
+     "id": 1004
+    }
+   ],
+   "passives": [
+    {
+     "name": "Weapon Mastery",
+     "id": 249
+    },
+    {
+     "name": "Boost HP",
+     "id": 211
+    },
+    {
+     "name": "Fast Spell Casting",
+     "id": 228
+    },
+    {
+     "name": "Boost Mana",
+     "id": 213
+    }
+   ]
+  }
+ }
+}
