@@ -1,1 +1,1 @@
-Nuevo skill Golpe aturdidor (aturde en área), dagas escalonadas, sonido propio por skill, vibración, modo daltónico, reducir movimiento y créditos.
+Giran en 3D: ciudad con edificios del cliente, 13 NPCs reales, movimiento con colisiones y diálogos. Descarga el paquete giran.pck (~30 MB, usa Wi-Fi).

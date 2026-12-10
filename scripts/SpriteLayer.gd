@@ -28,7 +28,7 @@ func _batch(set_: SpriteSet, mode: String) -> Dictionary:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = mat
-	mmi.custom_aabb = AABB(Vector3(-1000, -50, -1000), Vector3(2000, 100, 2000))
+	mmi.custom_aabb = AABB(Vector3(-5000, -200, -5000), Vector3(10000, 400, 10000))
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 	var b := {"mm": mm, "count": 0}

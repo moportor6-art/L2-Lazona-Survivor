@@ -3,6 +3,7 @@ extends Control
 ## Giran (menú de ciudad). Por ahora: misión disponible y datos del personaje.
 
 signal start_mission(path: String)
+signal go_city
 
 var _updater: Updater
 var _upd_label: Label
@@ -46,6 +47,13 @@ func _ready() -> void:
 	ob.add_theme_font_size_override("font_size", 22)
 	ob.pressed.connect(func(): add_child(preload("res://scripts/OptionsPanel.gd").new()))
 	box.add_child(ob)
+	if preload("res://scripts/Giran.gd").available():
+		var gb := Button.new()
+		gb.text = "Volver a Giran (ciudad en 3D)"
+		gb.custom_minimum_size = Vector2(0, 56)
+		gb.add_theme_font_size_override("font_size", 22)
+		gb.pressed.connect(func(): go_city.emit())
+		box.add_child(gb)
 	var cr := Button.new()
 	cr.text = "Créditos"
 	cr.custom_minimum_size = Vector2(0, 48)

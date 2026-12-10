@@ -68,10 +68,12 @@ Las reglas completas del juego están en `DISENO.md`.
 - ❌ Vibración al recibir daño o aparecer un jefe, modo daltónico y movimiento reducido (opciones del D2)
 - ❌ Pantalla de carga y créditos con arte del cliente
 
-### 0.6 · Giran en 3D ❌
-- ❌ Terreno, edificios (los 1.936 objetos), luces y agua; carga por partes para móvil
-- ❌ Paquete propio `giran.pck` para no engordar la APK
-- ❌ Moverse por la ciudad y tocar NPCs
+### 0.6 · Giran en 3D 🔧
+- ✅ Edificios y decorado (1.213 objetos del mapa 22_22 en un radio de 90 m, MultiMesh por celdas) con texturas reducidas
+- ❌ Terreno real, agua y luces del mapa (hoy: suelo adoquinado plano)
+- ✅ Paquete propio `giran.pck` (~30 MB) cargado por el actualizador; sin él, el menú de siempre
+- ✅ Moverse por la ciudad (joystick/WASD), colisión con edificios, tocar NPCs (13 NPCs reales de Giran con su posición original) y ventana de diálogo
+- ❌ Modelos propios de NPC (hoy usan el sprite del Fighter)
 - **Listo cuando:** Giran se ve bien y se mueve fluida en tu móvil.
 
 ### 0.6.1 · NPCs y menús de la ciudad ❌

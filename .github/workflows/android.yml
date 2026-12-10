@@ -77,6 +77,7 @@ jobs:
           godot --headless --path . --export-debug "Android" export/lazona.apk
           godot --headless --path . --export-pack "PackCodigo" export/codigo.pck
           godot --headless --path . --export-pack "PackSprites" export/sprites.pck
+          godot --headless --path . --export-pack "PackGiran" export/giran.pck
           ls -la export
 
       - name: Manifiesto de actualización
@@ -87,7 +88,7 @@ jobs:
           import hashlib, json
           v = json.load(open("version.json", encoding="utf-8"))
           packs = []
-          for n in ("codigo", "sprites"):
+          for n in ("codigo", "sprites", "giran"):
               b = open(f"export/{n}.pck", "rb").read()
               packs.append({"name": n + ".pck", "file": n + ".pck", "sha256": hashlib.sha256(b).hexdigest(), "size": len(b)})
           json.dump({"build": v["build"], "version": v["version"], "native": $NATIVE, "notes": v["notes"], "packs": packs}, open("export/manifest.json", "w"), ensure_ascii=False)
@@ -104,4 +105,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ultima --cleanup-tag --yes || true
-          gh release create ultima export/lazona.apk export/codigo.pck export/sprites.pck export/manifest.json --title "APK de prueba (última compilación)" --notes "Compilación automática de main (${GITHUB_SHA::7}). Instala el APK la primera vez; después el juego se actualiza solo desde el menú (Buscar actualizaciones)." --prerelease
+          gh release create ultima export/lazona.apk export/codigo.pck export/sprites.pck export/giran.pck export/manifest.json --title "APK de prueba (última compilación)" --notes "Compilación automática de main (${GITHUB_SHA::7}). Instala el APK la primera vez; después el juego se actualiza solo desde el menú (Buscar actualizaciones)." --prerelease

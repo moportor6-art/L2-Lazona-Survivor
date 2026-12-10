@@ -29,9 +29,22 @@ func _test_shots() -> void:
 		get_viewport().get_texture().get_image().save_png(dir + "/game_%d.png" % n)
 	get_tree().quit()
 
+const GiranScript = preload("res://scripts/Giran.gd")
+
 func show_hub() -> void:
+	# Giran en 3D si el paquete giran.pck está instalado; si no, el menú de siempre.
+	if GiranScript.available() and not OS.has_environment("L2_NOCITY"):
+		show_city()
+	else:
+		show_menu()
+
+func show_menu() -> void:
 	Engine.get_meta("sfx").music("hub")
 	_swap(Hub.new())
+
+func show_city() -> void:
+	Engine.get_meta("sfx").music("hub")
+	_swap(GiranScript.new())
 
 func start_mission(mission_path: String) -> void:
 	Engine.get_meta("sfx").music("mision")
@@ -46,5 +59,9 @@ func _swap(n: Node) -> void:
 	add_child(n)
 	if n.has_signal("exit_to_hub"):
 		n.connect("exit_to_hub", show_hub)
+	if n.has_signal("open_menu"):
+		n.connect("open_menu", show_menu)
+	if n.has_signal("go_city"):
+		n.connect("go_city", show_city)
 	if n.has_signal("start_mission"):
 		n.connect("start_mission", start_mission)
