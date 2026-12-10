@@ -54,6 +54,19 @@ var regen := 0.0
 var w_strike := 1
 var w_blade := 1
 var w_aura := 0
+var mp := 80.0
+var max_mp := 80.0
+var mp_regen := 7.0
+var cp := 40.0
+var max_cp := 40.0
+var cp_idle := 0.0
+var bdmg := 1.0
+var bspd := 1.0
+var buffs: Array = []
+var kill_streak := 0
+var bar_mp: TextureProgressBar
+var bar_cp: TextureProgressBar
+var buff_box: Control
 var cd_strike := 0.0
 var cd_blade := 0.35
 var cd_aura := 0.0
@@ -152,7 +165,13 @@ func _build_hud() -> void:
 	lbl_boss.size = Vector2(600, 28)
 	lbl_boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_time = _label(root, Vector2(560, 10), 34)
-	lbl_info = _label(root, Vector2(20, 68), 20)
+	bar_mp = _bar(root, Vector2(20, 64), Vector2(360, 12), "mp")
+	bar_cp = _bar(root, Vector2(20, 78), Vector2(360, 10), "cp")
+	lbl_info = _label(root, Vector2(20, 90), 20)
+	buff_box = Control.new()
+	buff_box.position = Vector2(20, 124)
+	buff_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(buff_box)
 	lbl_msg = _label(root, Vector2(380, 300), 30)
 	lbl_msg.size = Vector2(520, 60)
 	lbl_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -346,11 +365,12 @@ func _update(dt: float) -> void:
 	if OS.has_environment("L2_AUTO"):
 		mv = Vector2(cos(t_run * 0.5), sin(t_run * 0.5))
 	if mv.length() > 0.05:
-		player_pos += Vector3(mv.x, 0, mv.y) * speed * dt
+		player_pos += Vector3(mv.x, 0, mv.y) * speed * bspd * dt
 		player_dir = SpriteSet.dir_index(mv.x, mv.y)
 		player_dir_angle = atan2(mv.x, mv.y)
 	hp = minf(max_hp, hp + regen * dt)
 	_spawn(dt)
+	_tick_buffs(dt)
 	_weapons(dt)
 	_enemies(dt)
 	_projectiles(dt)
@@ -407,10 +427,11 @@ func _weapons(dt: float) -> void:
 	cd_strike -= dt
 	cd_blade -= dt
 	cd_aura -= dt
-	if w_strike > 0 and cd_strike <= 0.0:
+	if w_strike > 0 and cd_strike <= 0.0 and mp >= 6.0:
+		mp -= 6.0
 		cd_strike = 1.3 * cd_mult
 		var r := (2.2 + 0.25 * w_strike) * area_mult
-		var d := (28.0 + 9.0 * w_strike) * dmg_mult
+		var d := (28.0 + 9.0 * w_strike) * dmg_mult * bdmg
 		var hit := false
 		for e in enemies:
 			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r:
@@ -428,19 +449,20 @@ func _weapons(dt: float) -> void:
 		if tg != Vector3.INF:
 			ang = atan2(tg.x - player_pos.x, tg.z - player_pos.z)
 		_slash(player_pos, ang, r, Color(1.0, 0.85, 0.45, 0.9))
-	if w_blade > 0 and cd_blade <= 0.0:
+	if w_blade > 0 and cd_blade <= 0.0 and mp >= 2.0:
 		cd_blade = 0.55 * cd_mult
 		var tgt := _nearest()
 		if tgt != Vector3.INF:
+			mp -= 2.0
 			for i in range(w_blade):
 				var dir := (tgt - player_pos).normalized().rotated(Vector3.UP, (i - (w_blade - 1) * 0.5) * 0.18)
-				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 14.0, "life": 1.4, "dmg": 11.0 * dmg_mult})
+				projectiles.append({"pos": player_pos + Vector3(0, 0.6, 0), "vel": dir * 14.0, "life": 1.4, "dmg": 11.0 * dmg_mult * bdmg})
 	if w_aura > 0 and cd_aura <= 0.0:
 		cd_aura = 0.5
 		var r2 := (1.8 + 0.3 * w_aura) * area_mult
 		for e in enemies:
 			if e["dead"] < 0.0 and e["pos"].distance_to(player_pos) <= r2:
-				_hurt(e, 4.0 * w_aura * dmg_mult)
+				_hurt(e, 4.0 * w_aura * dmg_mult * bdmg)
 		_ring(player_pos, r2, Color(0.4, 0.6, 1.0, 0.3))
 
 func _nearest() -> Vector3:
@@ -471,6 +493,9 @@ func _hurt(e: Dictionary, d: float) -> void:
 			_finish(true)
 		else:
 			kills += 1
+			kill_streak += 1
+			if kill_streak % 25 == 0:
+				_add_buff("viento", "Viento veloz", "skill0056", 8.0)
 			_gain(int(e["def"]["exp"]))
 
 func _dmg_number(pos: Vector3, d: float, big: bool) -> void:
@@ -496,6 +521,7 @@ func _gain(n: int) -> void:
 	if xp >= need:
 		xp -= need
 		level += 1
+		_add_buff("furia", "Furia", "skill0028", 12.0)
 		hp = minf(max_hp, hp + max_hp * 0.2)
 		Engine.get_meta("sfx").play("quest_fanfare_easy", 0.5)
 		_level_up_menu()
@@ -652,6 +678,11 @@ func _damage_player(d: float) -> void:
 	if hurt_cd > 0.0:
 		return
 	hurt_cd = 0.25
+	cp_idle = 0.0
+	if cp > 0.0:
+		var ab := minf(cp, d)
+		cp -= ab
+		d -= ab
 	hp -= d
 	if cast_t >= 0.0:
 		cast_t = -1.0
@@ -670,6 +701,8 @@ func _level_up_menu() -> void:
 		{"i": "skill0094", "t": "Velocidad de ataque +12%", "f": func(): cd_mult *= 0.88},
 		{"i": "skill0056", "t": "Velocidad de movimiento +10%", "f": func(): speed *= 1.1},
 		{"i": "skill0150", "t": "HP máximo +25", "f": func(): max_hp += 25.0; hp += 25.0},
+		{"i": "skill0094", "t": "Maná máximo +25 y regeneración +2", "f": func(): max_mp += 25.0; mp_regen += 2.0},
+		{"i": "skill0150", "t": "CP máximo +20 (escudo)", "f": func(): max_cp += 20.0; cp += 20.0},
 		{"i": "skill0021", "t": "Regeneración +1 HP/s", "f": func(): regen += 1.0}
 	]
 	pool.shuffle()
@@ -853,8 +886,57 @@ func _update_target() -> void:
 	var nm: String = str(best["def"].get("name", best["type"])).capitalize()
 	lbl_tgt.text = "%s   Nv %d" % [nm, int(best["def"].get("level", 1))]
 
+func _add_buff(id: String, nm: String, icon: String, dur: float) -> void:
+	for b in buffs:
+		if b["id"] == id:
+			b["t"] = dur
+			return
+	buffs.append({"id": id, "n": nm, "icon": icon, "t": dur, "dur": dur})
+
+func _tick_buffs(dt: float) -> void:
+	bdmg = 1.0
+	bspd = 1.0
+	var keep: Array = []
+	for b in buffs:
+		b["t"] -= dt
+		if b["t"] > 0.0:
+			keep.append(b)
+			if b["id"] == "furia":
+				bdmg = 1.3
+			elif b["id"] == "viento":
+				bspd = 1.25
+	buffs = keep
+	mp = minf(max_mp, mp + mp_regen * dt)
+	cp_idle += dt
+	if cp_idle > 4.0:
+		cp = minf(max_cp, cp + 8.0 * dt)
+
+func _draw_buffs() -> void:
+	for c in buff_box.get_children():
+		c.queue_free()
+	var x := 0
+	for b in buffs:
+		var ic := TextureRect.new()
+		ic.texture = load("res://assets/ui/icons/%s.png" % b["icon"])
+		ic.position = Vector2(x, 0)
+		ic.size = Vector2(32, 32)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_SCALE
+		buff_box.add_child(ic)
+		var l := Label.new()
+		l.text = "%d" % int(ceil(b["t"]))
+		l.position = Vector2(x + 2, 30)
+		l.add_theme_font_size_override("font_size", 14)
+		buff_box.add_child(l)
+		x += 38
+
 func _update_hud() -> void:
 	_update_target()
+	_draw_buffs()
+	bar_mp.max_value = max_mp
+	bar_mp.value = mp
+	bar_cp.max_value = max_cp
+	bar_cp.value = cp
 	lbl_lv.text = str(level)
 	_update_skillbar()
 	var rem := maxf(0.0, mission["duration"] - t_run)
