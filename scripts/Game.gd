@@ -126,6 +126,7 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = preload("res://scripts/L2Theme.gd").make()
 	hud.add_child(root)
 	bar_hp = _bar(root, Vector2(20, 16), Vector2(360, 26), "hp")
 	bar_xp = _bar(root, Vector2(20, 48), Vector2(360, 14), "exp")
@@ -148,6 +149,7 @@ func _build_hud() -> void:
 		var i := (int(Opts_.get_opt("cam_preset")) + 1) % CAM_PRESETS.size()
 		Opts_.set_opt("cam_preset", i)
 		_apply_cam(i, true))
+	_build_skillbar(root)
 	overlay = Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.visible = false
@@ -164,6 +166,53 @@ func _bar(parent: Control, pos: Vector2, sz: Vector2, kind: String) -> TexturePr
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(b)
 	return b
+
+var skill_slots: Array = []
+
+func _build_skillbar(root: Control) -> void:
+	# Barra de skills con iconos originales (Power Strike, Mortal Blow, Aura of Hate) y espera visible.
+	var defs := [["skill0003", "w_strike"], ["skill0016", "w_blade"], ["skill0018", "w_aura"]]
+	for i in defs.size():
+		var slot := Control.new()
+		slot.position = Vector2(540 + i * 64, 640)
+		slot.size = Vector2(56, 56)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(slot)
+		var back := TextureRect.new()
+		back.texture = load("res://assets/ui/AbnormalBack.png")
+		back.size = Vector2(56, 56)
+		back.stretch_mode = TextureRect.STRETCH_SCALE
+		slot.add_child(back)
+		var ic := TextureRect.new()
+		ic.texture = load("res://assets/ui/icons/%s.png" % defs[i][0])
+		ic.position = Vector2(8, 8)
+		ic.size = Vector2(40, 40)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_SCALE
+		slot.add_child(ic)
+		var cd := ColorRect.new()
+		cd.color = Color(0, 0, 0, 0.6)
+		cd.position = Vector2(8, 8)
+		cd.size = Vector2(40, 0)
+		slot.add_child(cd)
+		var fr := ReferenceRect.new()
+		fr.border_color = Color(0.62, 0.5, 0.28)
+		fr.border_width = 2.0
+		fr.editor_only = false
+		fr.size = Vector2(56, 56)
+		slot.add_child(fr)
+		var lv := _label(slot, Vector2(34, 32), 18)
+		skill_slots.append({"icon": ic, "cd": cd, "lv": lv, "var": defs[i][1]})
+
+func _update_skillbar() -> void:
+	var cds := {"w_strike": [cd_strike, 0.8 * cd_mult], "w_blade": [cd_blade, 0.8 * cd_mult], "w_aura": [cd_aura, 0.5]}
+	for s in skill_slots:
+		var lvl: int = int(get(s["var"]))
+		(s["icon"] as TextureRect).modulate = Color(1, 1, 1, 1) if lvl > 0 else Color(0.35, 0.35, 0.35, 1)
+		(s["lv"] as Label).text = str(lvl) if lvl > 0 else ""
+		var c: Array = cds[s["var"]]
+		var frac := clampf(float(c[0]) / maxf(0.01, float(c[1])), 0.0, 1.0) if lvl > 0 else 0.0
+		(s["cd"] as ColorRect).size.y = 40.0 * frac
 
 func _label(parent: Control, pos: Vector2, size_px: int) -> Label:
 	var l := Label.new()
@@ -749,6 +798,7 @@ func _draw_all(dt: float) -> void:
 	effects = keep
 
 func _update_hud() -> void:
+	_update_skillbar()
 	var rem := maxf(0.0, mission["duration"] - t_run)
 	lbl_time.text = "%d:%02d" % [int(t_run) / 60, int(t_run) % 60]
 	bar_hp.max_value = max_hp

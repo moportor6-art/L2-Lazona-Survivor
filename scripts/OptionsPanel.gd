@@ -5,6 +5,7 @@ var _opts
 
 func _ready() -> void:
 	_opts = preload("res://scripts/Opts.gd")
+	theme = preload("res://scripts/L2Theme.gd").make()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()

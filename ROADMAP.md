@@ -53,7 +53,8 @@ Las reglas del juego (misiones, equipo, skills, Héroe) están en `DISENO.md`.
 **Meta:** que se vea como la interfaz del juego original.
 - ✅ Barras de vida y experiencia con las texturas originales (`ps_hpbar`, `ps_expbar`)
 - ⬜ HUD con texturas L2UI: resto (CP/MP,  barra de objetivo, barra de skills, buffs con temporizador, minimapa
-- ⬜ Menús y ventanas con marcos y botones originales: opciones, diálogo de NPC, selección de personaje, carga, créditos
+- ✅ Botones con las texturas originales (menú, opciones y HUD) y barra de skills con los iconos reales y espera visible
+- ⬜ Menús y ventanas con marcos originales: opciones, diálogo de NPC, selección de personaje, carga, créditos
 - ⬜ Iconos reales de skills e ítems (ya extraídos)
 - ⬜ Botones táctiles: escala, mover y ocultar elementos
 - ⬜ Vibración, modo daltónico, movimiento reducido (opciones tomadas del D2)

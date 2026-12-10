@@ -11,6 +11,7 @@ var _upd_info: Dictionary = {}
 var _applied := false
 
 func _ready() -> void:
+	theme = preload("res://scripts/L2Theme.gd").make()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.09, 0.11, 0.17)
@@ -18,8 +19,8 @@ func _ready() -> void:
 	add_child(bg)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.custom_minimum_size = Vector2(560, 0)
-	box.position = Vector2(360, 16)
+	box.custom_minimum_size = Vector2(720, 0)
+	box.position = Vector2(280, 16)
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	var title := Label.new()
