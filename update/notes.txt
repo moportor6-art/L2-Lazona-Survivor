@@ -1,1 +1,1 @@
-El actualizador muestra el build del servidor y el tuyo para diagnosticar. Giran 3D se ofrece como descarga opcional.
+Giran: personaje a escala, colisión por paredes reales, puedes entrar a la iglesia y a otros edificios (los techos se ocultan), nombres de NPC más chicos y sin encimarse.

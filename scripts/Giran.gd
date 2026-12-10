@@ -18,11 +18,14 @@ var pos := Vector3.ZERO
 var pdir := 0
 var ptime := 0.0
 var moving := false
-var speed := 6.0
-var zoom := 8.5
+var speed := 3.8
+var zoom := 7.5
 var npcs: Array = []
 var npc_nodes: Array = []
-var boxes: Dictionary = {}     # celda -> [ [cx, cz, hx, hz, cosy, siny] ]
+var segs: Dictionary = {}      # celda 4 m -> [Vector4 segmentos de pared]
+var roof_cells: Dictionary = {} # celdas 2 m con techo encima
+var roof_nodes: Array = []
+var roofs_hidden := false
 var joy_base := Vector2.ZERO
 var joy_vec := Vector2.ZERO
 var joy_id := -1
@@ -144,6 +147,7 @@ func _load_city() -> void:
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(it)
+	_load_collision()
 	var meshes: Dictionary = {}
 	var n := 0
 	var total := groups.size()
@@ -152,9 +156,11 @@ func _load_city() -> void:
 		var mk: String = items[0][0]
 		if not meshes.has(mk):
 			meshes[mk] = _get_mesh(mk)
-		var m: Mesh = meshes[mk]
-		if m != null:
-			_add_group(mk, m, items)
+		var pair: Array = meshes[mk]
+		if pair[0] != null:
+			_add_group(pair[0], items, false)
+		if pair[1] != null:
+			_add_group(pair[1], items, true)
 		n += 1
 		if n % 25 == 0:
 			load_bar.value = 100.0 * n / total
@@ -167,6 +173,9 @@ func _load_city() -> void:
 	pos = sp
 	ready_city = true
 	loading.queue_free()
+	if OS.has_environment("L2_POS"):   # solo pruebas: "x,z"
+		var xz := OS.get_environment("L2_POS").split(",")
+		pos = Vector3(float(xz[0]), ground_y, float(xz[1]))
 	if OS.has_environment("L2_TALK"):   # solo pruebas
 		for i in range(npcs.size()):
 			if npcs[i]["role"] == OS.get_environment("L2_TALK"):
@@ -203,18 +212,26 @@ func _build_ground(lay: Dictionary) -> void:
 	p.position = Vector3(float(c[0]), ground_y - 0.03, float(c[1]))
 	add_child(p)
 
-func _get_mesh(key: String) -> Mesh:
+func _get_mesh(key: String) -> Array:
 	var path := DIR + "mesh/" + key + ".gltf"
 	if not ResourceLoader.exists(path):
-		return null
+		return [null, null]
 	var ps = load(path)
 	if ps == null:
-		return null
+		return [null, null]
 	var inst: Node = ps.instantiate()
 	var mi := _find_mesh(inst)
-	var out: Mesh = mi.mesh if mi else null
+	var src: Mesh = mi.mesh if mi else null
+	var main := ArrayMesh.new()
+	var roof := ArrayMesh.new()
+	if src != null:
+		for i in range(src.get_surface_count()):
+			var mat := src.surface_get_material(i)
+			var tgt: ArrayMesh = roof if (mat != null and String(mat.resource_name).to_lower().contains("roof")) else main
+			tgt.add_surface_from_arrays(src.surface_get_primitive_type(i), src.surface_get_arrays(i))
+			tgt.surface_set_material(tgt.get_surface_count() - 1, mat)
 	inst.free()
-	return out
+	return [main if main.get_surface_count() > 0 else null, roof if roof.get_surface_count() > 0 else null]
 
 func _find_mesh(n: Node) -> MeshInstance3D:
 	if n is MeshInstance3D:
@@ -225,53 +242,57 @@ func _find_mesh(n: Node) -> MeshInstance3D:
 			return r
 	return null
 
-func _add_group(key: String, m: Mesh, items: Array) -> void:
+func _add_group(m: Mesh, items: Array, is_roof: bool) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = m
 	mm.instance_count = items.size()
-	var ab := m.get_aabb()
-	var solid := not (key.contains("tree") or key.contains("grass") or key.contains("flower") or key.contains("leaf"))
 	for i in range(items.size()):
 		var it: Array = items[i]
 		var basis := Basis.from_euler(Vector3(deg_to_rad(it[5]), deg_to_rad(it[4]), deg_to_rad(it[6])), EULER_ORDER_YXZ)
 		basis = basis * Basis.from_scale(Vector3(it[7], it[8], it[9]))
-		var t := Transform3D(basis, Vector3(it[1], it[2], it[3]))
-		mm.set_instance_transform(i, t)
-		if solid and ab.size.y * absf(it[8]) > 1.6 and ab.size.x * absf(it[7]) > 0.5 and ab.size.z * absf(it[9]) < 80.0:
-			_add_box(t, ab, float(it[4]), Vector3(it[7], it[8], it[9]))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(it[1], it[2], it[3])))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.visibility_range_end = 90.0
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+	if is_roof:
+		roof_nodes.append(mmi)
 
-func _add_box(t: Transform3D, ab: AABB, yaw_deg: float, sc: Vector3) -> void:
-	var c := t * (ab.position + ab.size * 0.5)
-	var hx := ab.size.x * absf(sc.x) * 0.5 * 0.9
-	var hz := ab.size.z * absf(sc.z) * 0.5 * 0.9
-	var y := deg_to_rad(yaw_deg)
-	var b := [c.x, c.z, hx, hz, cos(y), sin(y)]
-	var cell := Vector2i(int(floorf(c.x / 8.0)), int(floorf(c.z / 8.0)))
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var k := cell + Vector2i(dx, dz)
-			if not boxes.has(k):
-				boxes[k] = []
-			boxes[k].append(b)
+# --- colisión por paredes reales (collision.bin) ---
+func _load_collision() -> void:
+	var f := FileAccess.open(DIR + "collision.bin", FileAccess.READ)
+	if f == null:
+		return
+	var ns := f.get_32()
+	var nr := f.get_32()
+	var data := f.get_buffer(ns * 16).to_float32_array()
+	var rd := f.get_buffer(nr * 8).to_int32_array()
+	for i in range(ns):
+		var a := Vector2(data[i * 4], data[i * 4 + 1])
+		var b := Vector2(data[i * 4 + 2], data[i * 4 + 3])
+		var c0 := Vector2i(int(floorf((minf(a.x, b.x) - 0.5) / 4.0)), int(floorf((minf(a.y, b.y) - 0.5) / 4.0)))
+		var c1 := Vector2i(int(floorf((maxf(a.x, b.x) + 0.5) / 4.0)), int(floorf((maxf(a.y, b.y) + 0.5) / 4.0)))
+		for cx in range(c0.x, c1.x + 1):
+			for cz in range(c0.y, c1.y + 1):
+				var k := Vector2i(cx, cz)
+				if not segs.has(k):
+					segs[k] = []
+				segs[k].append(Vector4(a.x, a.y, b.x, b.y))
+	for i in range(nr):
+		roof_cells[Vector2i(rd[i * 2], rd[i * 2 + 1])] = true
 
 func _blocked(p: Vector3) -> bool:
-	var cell := Vector2i(int(floorf(p.x / 8.0)), int(floorf(p.z / 8.0)))
-	var l = boxes.get(cell)
+	var l = segs.get(Vector2i(int(floorf(p.x / 4.0)), int(floorf(p.z / 4.0))))
 	if l == null:
 		return false
-	for b in l:
-		var dx: float = p.x - b[0]
-		var dz: float = p.z - b[1]
-		# al espacio local de la caja (rotación Y inversa)
-		var lx: float = dx * b[4] - dz * b[5]
-		var lz: float = dx * b[5] + dz * b[4]
-		if absf(lx) < b[2] + 0.4 and absf(lz) < b[3] + 0.4:
+	var q := Vector2(p.x, p.z)
+	for s in l:
+		var a := Vector2(s.x, s.y)
+		var ab := Vector2(s.z, s.w) - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		if (a + ab * t).distance_squared_to(q) < 0.15:
 			return true
 	return false
 
@@ -283,12 +304,16 @@ func _spawn_npcs(list: Array) -> void:
 		var lb := Label3D.new()
 		lb.text = n["name"] + ("\n" + n["title"] if str(n.get("title", "")) != "" else "")
 		lb.font_size = 40
-		lb.pixel_size = 0.008
+		lb.pixel_size = 0.005
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lb.modulate = Color(1.0, 0.92, 0.55)
 		lb.outline_size = 12
 		lb.no_depth_test = true
-		lb.position = nd["pos"] + Vector3(0, 2.7, 0)
+		var stack := 0
+		for o in npcs:
+			if (o["pos"] as Vector3).distance_to(nd["pos"]) < 3.0:
+				stack += 1
+		lb.position = nd["pos"] + Vector3(0, 1.8 + 0.55 * stack, 0)
 		add_child(lb)
 		npcs.append(nd)
 		npc_nodes.append(lb)
@@ -395,16 +420,21 @@ func _process(dt: float) -> void:
 		ptime += dt
 	else:
 		ptime += dt * 0.6
+	var inside := roof_cells.has(Vector2i(int(floorf(pos.x / 2.0)), int(floorf(pos.z / 2.0))))
+	if inside != roofs_hidden:
+		roofs_hidden = inside
+		for r in roof_nodes:
+			r.visible = not inside
 	# cámara
 	var target := pos + Vector3(0, 0.8, 0)
 	cam.position = target + Vector3(0, zoom * 0.85, zoom * 0.7)
 	cam.look_at(target, Vector3.UP)
 	# sprites
 	layer.begin_frame()
-	layer.draw(pset, "rn" if moving else "nu", pos, pdir, ptime, false, 1.2)
+	layer.draw(pset, "rn" if moving else "nu", pos, pdir, ptime, false, 0.75)
 	for nd in npcs:
 		var dd: Vector3 = pos - nd["pos"]
-		layer.draw(pset, "nu", nd["pos"], SpriteSet.dir_index(dd.x, dd.z), ptime + float(int(nd["id"]) % 7) * 0.3, false, 1.2)
+		layer.draw(pset, "nu", nd["pos"], SpriteSet.dir_index(dd.x, dd.z), ptime + float(int(nd["id"]) % 7) * 0.3, false, 0.75)
 	layer.end_frame()
 	if Opts_.get_opt("show_fps"):
 		lbl_info.text = "Giran    Nv %d    EXP %d    Adena %d    FPS %d    dibujos %d" % [Save.data["level"], Save.data["xp"], Save.data["adena"], Engine.get_frames_per_second(), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))]
