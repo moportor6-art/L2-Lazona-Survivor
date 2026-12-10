@@ -105,7 +105,7 @@ func _check_updates(silent: bool) -> void:
 		if _updater.last_error != "":
 			_upd_label.text = "No se pudo buscar actualizaciones: %s." % _updater.last_error
 		else:
-			_upd_label.text = "" if silent else "Estás al día."
+			_upd_label.text = "" if silent else "Estás al día (servidor: build %s, tu juego: build %s)." % [_updater.remote.get("build", "?"), Updater.local_info().get("build", 0)]
 		_upd_btn.text = "Buscar actualizaciones"
 		return
 	var notes := ""

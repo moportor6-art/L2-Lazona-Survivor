@@ -1,1 +1,1 @@
-Nueva instalación: el juego ofrece descargar Giran 3D (30 MB) aunque la APK ya sea la última versión.
+El actualizador muestra el build del servidor y el tuyo para diagnosticar. Giran 3D se ofrece como descarga opcional.
