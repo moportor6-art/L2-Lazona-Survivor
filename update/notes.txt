@@ -1,1 +1,1 @@
-Menú de mejoras con iconos de skills, insignia de nivel y nombre del jefe sobre su barra.
+Barra de objetivo con nombre, nivel y vida del enemigo más cercano.

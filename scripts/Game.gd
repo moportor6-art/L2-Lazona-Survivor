@@ -17,6 +17,9 @@ var lbl_msg: Label
 var bar_hp: TextureProgressBar
 var bar_xp: TextureProgressBar
 var bar_boss: TextureProgressBar
+var bar_tgt: TextureProgressBar
+var lbl_tgt: Label
+var tgt_tick := 0
 var overlay: Control
 var lbl_hp: Label
 var lbl_lv: Label
@@ -155,6 +158,11 @@ func _build_hud() -> void:
 	lbl_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar_boss = _bar(root, Vector2(340, 664), Vector2(600, 24), "cp")
 	bar_boss.visible = false
+	bar_tgt = _bar(root, Vector2(470, 62), Vector2(340, 14), "cp")
+	bar_tgt.visible = false
+	lbl_tgt = _label(root, Vector2(470, 76), 18)
+	lbl_tgt.size = Vector2(340, 22)
+	lbl_tgt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var salir := _button(root, "Salir", Vector2(1160, 12), Vector2(100, 56))
 	salir.pressed.connect(_on_salir)
 	var zin := _button(root, "+", Vector2(1160, 80), Vector2(48, 48))
@@ -383,7 +391,7 @@ func _add_enemy(type: String, dist: float, around: Vector3 = Vector3.INF) -> voi
 	var a := randf() * TAU
 	var scale_hp := 1.0 + t_run / 130.0
 	enemies.append({"type": type, "pos": c + Vector3(cos(a), 0, sin(a)) * dist, "hp": def["hp"] * scale_hp,
-		"dir": 0, "t": randf() * 2.0, "dead": -1.0, "atk": 0.0, "size": def["size"], "def": def})
+		"mhp": def["hp"] * scale_hp, "dir": 0, "t": randf() * 2.0, "dead": -1.0, "atk": 0.0, "size": def["size"], "def": def})
 
 func _spawn_boss() -> void:
 	boss_spawned = true
@@ -820,7 +828,30 @@ func _draw_all(dt: float) -> void:
 			keep.append(fx)
 	effects = keep
 
+func _update_target() -> void:
+	tgt_tick += 1
+	if tgt_tick % 6 != 0:
+		return
+	var best = null
+	var bd := 1e9
+	for e in enemies:
+		if e["dead"] < 0.0:
+			var d: float = e["pos"].distance_squared_to(player_pos)
+			if d < bd:
+				bd = d
+				best = e
+	if best == null or bd > 400.0:
+		bar_tgt.visible = false
+		lbl_tgt.text = ""
+		return
+	bar_tgt.visible = true
+	bar_tgt.max_value = best.get("mhp", best["hp"])
+	bar_tgt.value = maxf(0.0, best["hp"])
+	var nm: String = str(best["def"].get("name", best["type"])).capitalize()
+	lbl_tgt.text = "%s   Nv %d" % [nm, int(best["def"].get("level", 1))]
+
 func _update_hud() -> void:
+	_update_target()
 	lbl_lv.text = str(level)
 	_update_skillbar()
 	var rem := maxf(0.0, mission["duration"] - t_run)
